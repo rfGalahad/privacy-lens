@@ -9,29 +9,19 @@ const RATING_TO_NUMBER: Record<string, number> = { low: 1, medium: 2, high: 3 };
 const DEFAULT_RATING_NUMBER = 2; // used when the answer is missing or "na"
 const MAX_RATING_PRODUCT = 9;    // 3 (high) × 3 (high)
 
-// Words that mark a data category as sensitive (matched against checkbox values)
-const SENSITIVE_DATA_KEYWORDS = [
-  'health', 
-  'medical', 
-  'biometric', 
-  'genetic', 
-  'financial', 
-  'government',
-  'religion', 
-  'politic', 
-  'sexual', 
-  'criminal', 
-  'ethnic', 
-  'union',
-];
+// Values of the dataCategories checkbox (see DATA_CATEGORY_OPTIONS)
+const DATA_CATEGORY = {
+  sensitive: 'sensitive',
+  privileged: 'privileged',
+} as const;
 
 // Storage options that increase exposure
 const RISKY_STORAGE_PATTERN = /cloud|overseas|foreign|offshore|third/;
 
 const SCORE_WEIGHTS = {
   likelihoodImpactMax: 30,
-  sensitiveCategoryPoints: 5,
-  sensitiveCategoriesMax: 15,
+  sensitivePersonalInfoPoints: 10,
+  privilegedInfoPoints: 5,
   minorsDataPoints: 10,
   thirdPartyTransferPoints: 5,
   sharedWithoutAgreementPoints: 8,
@@ -90,17 +80,20 @@ function scoreLikelihoodImpact(answers: FormAnswers): number {
 }
 
 function scoreDataSensitivity(answers: FormAnswers): number {
-  const sensitiveCategoryCount = toLowercaseList(answers.dataCategories).filter((category) =>
-    SENSITIVE_DATA_KEYWORDS.some((keyword) => category.includes(keyword)),
-  ).length;
+  const categories = toLowercaseList(answers.dataCategories);
+  let points = 0;
 
-  const categoryPoints = Math.min(
-    SCORE_WEIGHTS.sensitiveCategoriesMax,
-    sensitiveCategoryCount * SCORE_WEIGHTS.sensitiveCategoryPoints,
-  );
-  const minorsPoints = isYes(answers.minorsDataInvolved) ? SCORE_WEIGHTS.minorsDataPoints : 0;
+  if (categories.includes(DATA_CATEGORY.sensitive)) {
+    points += SCORE_WEIGHTS.sensitivePersonalInfoPoints;
+  }
+  if (categories.includes(DATA_CATEGORY.privileged)) {
+    points += SCORE_WEIGHTS.privilegedInfoPoints;
+  }
+  if (isYes(answers.minorsDataInvolved)) {
+    points += SCORE_WEIGHTS.minorsDataPoints;
+  }
 
-  return categoryPoints + minorsPoints;
+  return points;
 }
 
 function scoreExposure(answers: FormAnswers): number {
@@ -166,7 +159,6 @@ function scoreToLevel(score: number): RiskLevel {
 //-----------------------------------------------------------
 
 export function computeRisk(answers: FormAnswers) {
-
   const breakdown = {
     base: scoreLikelihoodImpact(answers),
     sensitivity: scoreDataSensitivity(answers),
@@ -178,9 +170,9 @@ export function computeRisk(answers: FormAnswers) {
   const rawTotal = Object.values(breakdown).reduce((sum, points) => sum + points, 0);
   const score = Math.max(0, Math.min(100, rawTotal));
 
-  return { 
-    score, 
-    level: scoreToLevel(score), 
-    breakdown 
+  return {
+    score,
+    level: scoreToLevel(score),
+    breakdown,
   };
 }

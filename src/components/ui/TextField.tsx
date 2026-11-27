@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-import { useFieldContext } from '@/lib/form'; 
+import { useFieldContext } from '@/lib/formContext'; 
+import { fieldSizeStyles, type FieldSize } from '../fieldSizes';
 
 //-----------------------------------------------------------
 // TYPES
 //-----------------------------------------------------------
+
 
 type SharedFieldProps = {
   label: string;
@@ -14,10 +16,12 @@ type SharedFieldProps = {
   aside?: React.ReactNode;
   className?: string;
   required?: boolean;
+  size?: FieldSize; // NEW
 };
 
+// `size` also exists on native <input> (a number), so omit it from the HTML attrs
 type SingleLineProps = SharedFieldProps &
-  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id' | 'value' | 'onChange' | 'onBlur' | 'name'> & {
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id' | 'value' | 'onChange' | 'onBlur' | 'name' | 'size'> & {
     multiline?: false;
     inputRef?: React.RefObject<HTMLInputElement | null>;
     rows?: never;
@@ -38,17 +42,16 @@ type TextFieldProps = SingleLineProps | MultilineProps;
 //-----------------------------------------------------------
 
 const inputBase =
-
-  'w-full px-4 py-3 ' +
-  'bg-(--color-surface-2) ' +
+  'w-full ' +
+  'bg-(--color-surface) ' +
   'border border-(--color-border) rounded-[var(--radius-sm)] ' +
-  'text-(--color-field-text) font-[var(--font-body)] text-[0.95rem] ' +
+  'text-(--color-field-text) font-[var(--font-body)] ' +
   'outline-none ' +
   'transition-[border-color,box-shadow,background-color] duration-[var(--transition)] ' +
   'placeholder:text-(--color-text-muted) ' +
   'hover:not-focus:border-(--color-field-text)/30 ' +
   'focus:border-(--color-field-text) ' +
-  'focus:shadow-[0_0_0_3px_var(--color-field-text)]/15' +
+  'focus:shadow-[0_0_0_3px_var(--color-field-text)]/15 ' +
   'disabled:cursor-not-allowed disabled:opacity-60';
 
 const textareaBase = inputBase + ' resize-y min-h-[6rem] leading-relaxed';
@@ -73,11 +76,22 @@ const getErrorMessage = (errors: unknown[]): string | undefined => {
 // MAIN COMPONENT
 //-----------------------------------------------------------
 
-const TextField = (props: TextFieldProps) => {
+export const TextField = (props: TextFieldProps) => {
+
+  const { 
+    label, 
+    placeholder, 
+    hint, 
+    aside, 
+    className, 
+    multiline, 
+    required, 
+    size = 'md' 
+  } = props;
+
   const field = useFieldContext<string>();
   const [showPassword, setShowPassword] = useState(false);
 
-  const { label, placeholder, hint, aside, className, multiline, required } = props;
 
   const errors = field.state.meta.isTouched ? field.state.meta.errors : [];
   const errorMessage = getErrorMessage(errors);
@@ -87,7 +101,8 @@ const TextField = (props: TextFieldProps) => {
   const feedbackId = errorMessage || hint ? `${id}-feedback` : undefined;
 
   if (multiline) {
-    const { type: inputRef, rows = 4, ...textareaProps } =
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { inputRef, rows = 4, size: _size, ...textareaProps } =
       props as MultilineProps & { type?: never };
 
     return (
@@ -112,12 +127,11 @@ const TextField = (props: TextFieldProps) => {
           onChange={(e) => field.handleChange(e.target.value)}
           onBlur={field.handleBlur}
           className={[
-            textareaBase,
-            hasError ? inputErrorClasses : '',
-            className ?? '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
+            textareaBase, 
+            fieldSizeStyles[size], 
+            hasError ? inputErrorClasses : '', 
+            className ?? ''
+          ].filter(Boolean).join(' ')}
           placeholder={placeholder}
           aria-invalid={hasError}
           aria-describedby={feedbackId}
@@ -141,7 +155,8 @@ const TextField = (props: TextFieldProps) => {
     );
   }
 
-  const { type, inputRef, ...inputProps } = props as SingleLineProps;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { type, inputRef, size: _size, ...inputProps } = props as SingleLineProps; 
   const isPassword = type === 'password';
   const resolvedType = isPassword && showPassword ? 'text' : type;
 
@@ -168,12 +183,11 @@ const TextField = (props: TextFieldProps) => {
           onBlur={field.handleBlur}
           className={[
             inputBase,
+            fieldSizeStyles[size],
             isPassword ? 'pr-[2.8rem]' : '',
             hasError ? inputErrorClasses : '',
             className ?? '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
+          ].filter(Boolean).join(' ')}
           type={resolvedType}
           placeholder={placeholder}
           aria-invalid={hasError}

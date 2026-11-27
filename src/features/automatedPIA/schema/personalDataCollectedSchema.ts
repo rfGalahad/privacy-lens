@@ -3,7 +3,7 @@ import { yesNoNaSchema } from './sharedEnums'
 
 export const personalDataCollectedSchema = z.object({
   dataCategories: z
-    .array(z.enum(['basic', 'sensitive', 'na']))
+    .array(z.enum(['personal', 'sensitive', 'privileged', 'na']))
     .min(1, 'Please select at least one category'),
 
   specificDataElements: z

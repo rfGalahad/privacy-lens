@@ -6,43 +6,14 @@ import BrandLogo from "@/components/common/BrandLogo";
 import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 
-import type { UserRole } from "@/features/auth/types";
 import { getInitials } from "@/utils/string";
-import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/features/auth";
 
 import { useNotificationsMenu } from "../hooks/useNotificationsMenu";
 import { useUserMenu } from "../hooks/useUserMenu";
+import { useTheme } from "@/provider/theme/useTheme";
+import { ROLE_CONFIG, type UserRole } from "@/features/auth/roles";
 
-//-----------------------------------------------------------
-// CONSTANTS
-//-----------------------------------------------------------
-
-const ROLE_LABEL: Record<UserRole, string> = {
-  admin: "Admin",
-  subscriber: "Subscriber",
-  unknown: "Unknown",
-  error: "Error",
-};
-
-const ROLE_DOT_COLOR: Record<UserRole, string> = {
-  admin: "bg-[#f76f19]",
-  subscriber: "bg-[#4f9dff]",
-  unknown: "bg-[#8a8a8a]",
-  error: "bg-[#f76f6f]",
-};
-
-const ROLE_BADGE_COLOR: Record<UserRole, string> = {
-  admin: "bg-[#f76f19]/15 text-[#f76f19]",
-  subscriber: "bg-[#4f9dff]/15 text-[#4f9dff]",
-  unknown: "bg-[#8a8a8a]/15 text-[#8a8a8a]",
-  error: "bg-[#f76f6f]/15 text-[#f76f6f]",
-};
-
-const OTHER_ROLE: Partial<Record<UserRole, UserRole>> = {
-  admin: "subscriber",
-  subscriber: "admin",
-};
 
 //-----------------------------------------------------------
 // TOPBAR
@@ -52,12 +23,13 @@ const Topbar = () => {
   
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const { theme, toggleTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const { user, logout, switchRole } = useAuth();
   const navigate = useNavigate();
 
-  const canSwitchRole = (user?.roles.length ?? 0) > 1;
-  const nextRole = user ? OTHER_ROLE[user.activeRole] : undefined;
+  const otherRoles = (user?.roles ?? [])
+  .filter((r) => r !== user?.activeRole)
+  .sort((a, b) => ROLE_CONFIG[a].priority - ROLE_CONFIG[b].priority);
 
   const notifMenu = useNotificationsMenu(user?.id);
   const userMenu = useUserMenu();
@@ -65,29 +37,27 @@ const Topbar = () => {
   const { menuRef: userMenuRef } = userMenu;
 
   const handlePiaQuickStart = () => {
-    navigate("/pia/new");
+    navigate(`${ROLE_CONFIG.analyst.basePath}/pias/new`);
   };
 
   const handleLogout = async () => {
     setLoggingOut(true);
-    try {
-      logout();
-    } catch (err) {
-      console.error("Logout failed:", err);
-      setLoggingOut(false);
-    }
+    try { logout(); } 
+    finally { setLoggingOut(false); }
   };
 
-  const handleChangeView = () => {
-    if (!nextRole) return;
+  const handleChangeView = (role: UserRole) => {
     userMenu.close();
-    switchRole(nextRole);
+    switchRole(role);
   };
+
+  const role = user?.activeRole ?? null;
+  const roleConfig = role ? ROLE_CONFIG[role] : null;
 
   return (
     <header
       className="
-        h-14 bg-surface border-b border-border
+        h-14 bg-bg border-b border-border
         flex items-center justify-between
         px-5 gap-4
         animate-[topbar-slide-down_300ms_cubic-bezier(0.4,0,0.2,1)_both]
@@ -99,7 +69,7 @@ const Topbar = () => {
 
       <div className="flex items-center gap-3 min-w-30 justify-end">
         {/* QUICK PIA BUTTON */}
-        {user?.activeRole === "subscriber" && (
+        {user?.activeRole === "analyst" && (
           <Button
             label="Quick-start PIA"
             variant="outlined"
@@ -112,9 +82,9 @@ const Topbar = () => {
         )}
 
         <IconButton
-          icon={theme === "dark" ? Sun : Moon}
+          icon={resolvedTheme === "dark" ? Sun : Moon}
           label="Toggle theme"
-          onClick={toggleTheme}
+          onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
         />
 
         {/* NOTIFICATIONS */}
@@ -202,7 +172,7 @@ const Topbar = () => {
               className={`
                 absolute -bottom-px -right-px w-2.5 h-2.5
                 rounded-full border-[1.5px] border-surface
-                ${ROLE_DOT_COLOR[user?.activeRole ?? "unknown"]}
+                ${roleConfig?.dotClass ?? "bg-[#8a8a8a]"}
               `}
             />
           </button>
@@ -223,15 +193,17 @@ const Topbar = () => {
                 <span className="font-body text-xs text-text-muted">
                   {user?.email ?? "sample@email.com"}
                 </span>
-                <span
-                  className={`
-                    self-start mt-1 px-1.75 py-px rounded-full
-                    text-[10px] font-bold uppercase tracking-[0.02em]
-                    ${ROLE_BADGE_COLOR[user?.activeRole ?? "unknown"]}
-                  `}
-                >
-                  {ROLE_LABEL[user?.activeRole ?? "unknown"]}
-                </span>
+                {roleConfig && (
+                  <span
+                    className={`
+                      self-start mt-1 px-1.75 py-px rounded-full
+                      text-[10px] font-bold uppercase tracking-[0.02em]
+                      ${roleConfig.badgeClass}
+                    `}
+                  >
+                    {roleConfig.label}
+                  </span>
+                )}
               </div>
 
               <div className="h-px bg-border my-2" />
@@ -261,9 +233,10 @@ const Topbar = () => {
                 Settings
               </button>
 
-              {canSwitchRole && nextRole && (
+              {otherRoles.map((role) => (
                 <button
-                  onClick={handleChangeView}
+                  key={role}
+                  onClick={() => handleChangeView(role)}
                   className="
                     flex items-center gap-2 w-full px-3 py-2
                     bg-transparent border-none rounded-sm
@@ -273,9 +246,9 @@ const Topbar = () => {
                   "
                 >
                   <ArrowLeftRight size={15} />
-                  Switch to {ROLE_LABEL[nextRole]} view
+                  Switch to {ROLE_CONFIG[role].label} view
                 </button>
-              )}
+              ))}
 
               <div className="h-px bg-border my-2" />
 

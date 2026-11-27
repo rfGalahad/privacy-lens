@@ -1,7 +1,7 @@
-export { AuthProvider } from "./provider/AuthProvider";
+export { AuthProvider } from "./AuthProvider";
 export { useAuth } from "./hooks/useAuth";
 
 export { LoginPage } from './pages/LoginPage';
 export { SetupAccountPage } from './pages/SetupAccountPage'; 
 
-export { RequireAuth } from "./guards/RequireAuth";
+export { RequireAuth } from "./RequireAuth";

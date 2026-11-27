@@ -2,15 +2,17 @@
 // Domain types
 // ─────────────────────────────────────────────
 
-export type UserRole = "admin" | "subscriber" | "unknown" | "error";
+import type { UserRole } from "./roles";
 
 export interface User {
   id: string;
+  subscriberId: string;
+  privacyLensUserId: string;
   email: string;
   name?: string;
+  jobTitle?: string;
   roles: UserRole[];
-  activeRole: UserRole;
-  avatarUrl?: string;
+  activeRole: UserRole | null;
 }
 
 // ─────────────────────────────────────────────

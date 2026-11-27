@@ -1,8 +1,17 @@
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
+
 interface GoogleButtonProps {
   onClick: () => void;
   isLoading?: boolean;
   label?: string;
 }
+
+//-----------------------------------------------------------
+// SUB-COMPONENTS
+//-----------------------------------------------------------
+
 function Spinner() {
   return (
     <svg
@@ -37,11 +46,15 @@ function GoogleLogo() {
   );
 }
 
-export default function GoogleButton({ 
+//-----------------------------------------------------------
+// GOOGLE BUTTON
+//-----------------------------------------------------------
+
+export const GoogleButton = ({ 
   onClick, 
   isLoading = false, 
   label = "Continue with Google" 
-}: GoogleButtonProps ) {
+}: GoogleButtonProps ) => {
   return (
     <button
       type="button"

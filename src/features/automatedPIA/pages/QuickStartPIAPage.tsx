@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   ClipboardList,
   Target,
@@ -35,8 +36,7 @@ import {
 } from '../components/forms';
 import { useSubmitPia } from '../hooks/useSubmitPia';
 import { PIAResultView } from '../components/results';
-import { useState } from 'react';
-import type { FinalizePayload, ResultMode } from '../types/review';
+
 
 //-----------------------------------------------------------
 // CONSTANTS
@@ -56,21 +56,12 @@ const PIA_FORM_STEPS: FormStep[] = [
   { id: 'mitigation-measures', label: 'Mitigation Measures', icon: ShieldAlert },
   { id: 'approval-sign-off', label: 'Approval and Sign-off', icon: FileSignature },
 ];
- 
+
 //-----------------------------------------------------------
 // QUICK START PIA PAGE
 //-----------------------------------------------------------
 
 export const QuickStartPIAPage = () => {
-
-  const [mode, setMode] = useState<ResultMode>('view');
-  const [finalized, setFinalized] = useState<FinalizePayload | null>(null);
-
-  const handleReset = () => {
-    setMode('view');
-    setFinalized(null);
-    reset();
-  };
 
   const {
     activeStep,
@@ -80,44 +71,41 @@ export const QuickStartPIAPage = () => {
     handleNext
   } = useStepper(PIA_FORM_STEPS.length);
 
-  const { 
-    mutate, 
-    data: analysis, 
-    isPending, 
-    reset 
-  } = useSubmitPia();
+  // The draft's id. A ref (not state) so a retry always sees it, even before a re-render.
+  // Set as soon as the draft is saved, so a failed analysis doesn't lose it.
+  const piaIdRef = useRef<string | undefined>(undefined);
+
+  const {
+    mutate,
+    data,
+    isPending
+  } = useSubmitPia({
+    onSaved: (id) => { piaIdRef.current = id; },
+  });
+  const analysis = data?.analysis;
 
   const form = useAppForm({
     defaultValues: piaFormDefaultValues,
     validators: { onSubmit: piaFormSchema },
-    onSubmit: ({ value }) => mutate(value),
+    onSubmit: ({ value }) => {
+      if (isPending) return; // ignore double-submits while a save/analysis is in flight
+      mutate({ values: value, id: piaIdRef.current });
+    },
   });
 
   const stepProps = {
-    form, 
-    handleBack, 
+    form,
+    handleBack,
     handleNext,
     currentStep: page,
     totalSteps: PIA_FORM_STEPS.length,
-    isSubmitting: isPending, 
+    isSubmitting: isPending,
   };
 
- 
   if (analysis) {
     return (
       <div className="mx-auto flex flex-col gap-6 pt-6">
-        <PIAResultView
-          analysis={analysis}
-          mode={mode}
-          finalized={finalized}
-          formValues={form.state.values}
-          onReset={handleReset}
-          onStartReview={() => setMode('review')}
-          onFinalize={(payload) => {
-            setFinalized(payload);
-            setMode('finalized');
-          }}
-        />
+        <PIAResultView analysis={analysis} />
       </div>
     );
   }
@@ -130,7 +118,7 @@ export const QuickStartPIAPage = () => {
         onStepClick={handleStepClick}
       />
 
-      <div className="rounded-md border border-border">
+      <div className="flex flex-col gap-6 overflow-hidden rounded-md border border-border bg-surface shadow-sm">
         <div className="flex flex-col">
           {page === 1 && <GeneralInformation {...stepProps} />}
           {page === 2 && <PurposeOfProcessing {...stepProps} />}

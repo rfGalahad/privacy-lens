@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { ChevronDown, Check, X } from 'lucide-react';
 
-import { useFieldContext } from '@/lib/form';
+import { useFieldContext } from '@/lib/formContext';
+import { fieldSizeStyles, optionSizeStyles, type FieldSize } from '../fieldSizes';
 
 //-----------------------------------------------------------
 // TYPES
@@ -20,6 +21,7 @@ type ComboBoxProps = {
   disabled?: boolean;
   required?: boolean;
   clearable?: boolean; // NEW
+  size?: FieldSize
 };
 
 const getLabel = (option: DropdownOption): string =>
@@ -43,13 +45,12 @@ const getErrorMessage = (errors: unknown[]): string | undefined => {
 //-----------------------------------------------------------
 
 const triggerBase =
-  'w-full px-4 py-3 flex items-center justify-between gap-2 ' +
-  'bg-(--color-surface-2) ' +
+  'w-full flex items-center justify-between gap-2 ' +
+  'bg-(--color-surface) ' +
   'border border-(--color-border) rounded-[var(--radius-sm)] ' +
-  'text-[0.95rem] font-[var(--font-body)] ' +
+  'font-[var(--font-body)] ' +
   'outline-none text-left ' +
   'transition-[border-color,box-shadow,background-color] duration-[var(--transition)] ' +
-  'hover:not-focus-within:border-(--color-field-text)/30 ' +
   'focus-within:border-(--color-field-text) ' +
   'focus-within:shadow-[0_0_0_3px_var(--color-field-text)]/15 ' +
   'has-disabled:cursor-not-allowed has-disabled:opacity-60';
@@ -60,7 +61,7 @@ const inputErrorClasses = 'border-[var(--color-error,#e53e3e)] outline-[var(--co
 // MAIN COMPONENT
 //-----------------------------------------------------------
 
-const ComboBox = ({
+export const ComboBox = ({
   label,
   placeholder = 'Select an option',
   hint,
@@ -70,6 +71,7 @@ const ComboBox = ({
   disabled,
   required,
   clearable = true,
+  size = 'md'
 }: ComboBoxProps) => {
   const field = useFieldContext<string>();
 
@@ -209,9 +211,8 @@ const ComboBox = ({
 
       <div className="relative">
         <div
-          className={[triggerBase, hasError ? inputErrorClasses : '', className ?? '']
-            .filter(Boolean)
-            .join(' ')}
+          className={[triggerBase, fieldSizeStyles[size], hasError ? inputErrorClasses : '', className ?? '']
+            .filter(Boolean).join(' ')}
         >
           <input
             id={id}
@@ -225,7 +226,7 @@ const ComboBox = ({
             onKeyDown={handleInputKeyDown}
             placeholder={placeholder}
             autoComplete="off"
-            className="w-full bg-transparent outline-none truncate text-(--color-field-text) placeholder:text-(--color-text-muted) disabled:cursor-not-allowed"
+            className="w-full bg-transparent outline-none truncate text-(--color-field-text) placeholder:text-text-muted disabled:cursor-not-allowed"
             role="combobox"
             aria-haspopup="listbox"
             aria-expanded={open}
@@ -268,12 +269,12 @@ const ComboBox = ({
             aria-labelledby={id}
             className={
               'absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto ' +
-              'bg-(--color-surface-2) border border-(--color-border) rounded-[var(--radius-sm)] ' +
+              'bg-surface border border-border rounded-sm ' +
               'shadow-lg py-1'
             }
           >
             {filteredOptions.length === 0 && (
-              <li className="px-4 py-2.5 text-[0.9rem] text-text-muted">No options</li>
+              <li className={`${optionSizeStyles[size]} text-text-muted`}>No options</li>
             )}
 
             {filteredOptions.map((option, index) => {
@@ -291,12 +292,11 @@ const ComboBox = ({
                   onMouseDown={(e) => e.preventDefault()} // keep focus on input
                   onClick={() => selectOption(option)}
                   className={[
-                    'flex items-center justify-between gap-2 px-4 py-2.5 text-[0.9rem] cursor-pointer',
-                    isHighlighted ? 'bg-(--color-field-text)/10' : '',
+                    'flex items-center justify-between gap-2 cursor-pointer',
+                    optionSizeStyles[size],
+                    isHighlighted ? 'bg-hover' : '',
                     isSelected ? 'text-(--color-field-text) font-medium' : 'text-text-secondary',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  ].filter(Boolean).join(' ')}
                 >
                   <span className="truncate">{optionLabel}</span>
                   {isSelected && (

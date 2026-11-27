@@ -1,21 +1,60 @@
-import { useState, useEffect, type ReactNode } from "react";
-import { ThemeContext, type Theme, THEME_KEY } from "./themeContext";
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  ThemeContext,
+  type ResolvedTheme,
+  type ThemeChoice,
+  type ThemeContextValue,
+} from './themeContext';
 
-export function ThemeProvider({ children, defaultTheme = "dark" }: { children: ReactNode; defaultTheme?: Theme }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    return (localStorage.getItem(THEME_KEY) as Theme) ?? defaultTheme;
-  });
+const STORAGE_KEY = 'theme';
 
+const getSystemTheme = (): ResolvedTheme =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+const readStoredTheme = (): ThemeChoice => {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    if (v === 'light' || v === 'dark' || v === 'system') return v;
+  } catch {
+    /* ignore */
+  }
+  return 'dark'; // your default
+};
+
+export const ThemeProvider = ({ children }: { children: ReactNode }) => {
+  
+  const [theme, setThemeState] = useState<ThemeChoice>(readStoredTheme);
+  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
+
+  // follow OS changes while on "system"
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setSystemTheme(mq.matches ? 'dark' : 'light');
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
-  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  const resolvedTheme: ResolvedTheme = theme === 'system' ? systemTheme : theme;
 
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, isDark: theme === "dark" }}>
-      {children}
-    </ThemeContext.Provider>
+  // apply to the DOM + persist, in one place
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', resolvedTheme);
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      /* ignore */
+    }
+  }, [theme, resolvedTheme]);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      theme,
+      resolvedTheme,
+      setTheme: setThemeState,
+      toggleTheme: () => setThemeState(resolvedTheme === 'dark' ? 'light' : 'dark'),
+    }),
+    [theme, resolvedTheme],
   );
-}
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+};

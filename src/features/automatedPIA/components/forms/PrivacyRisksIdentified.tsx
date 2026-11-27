@@ -3,11 +3,11 @@ import { withForm } from '@/lib/form'
 
 import { FormButtons } from '../FormButtons'
 import { piaFormDefaultValues } from '../../schema/piaFormSchema'
-import { LOW_MEDIUM_HIGH_NA_OPTIONS } from '../../schema/sharedEnums'
 import {
   privacyRisksSchema,
   privacyRisksFieldNames,
 } from '../../schema/privacyRisksSchema'
+import SectionHeader from './SectionHeader'
 
 //-----------------------------------------------------------
 // TYPES
@@ -43,20 +43,12 @@ export const PrivacyRisks = withForm({
 
     return (
       <div className="flex flex-col gap-6 bg-surface rounded-sm">
-        <div className="flex items-center justify-between border-b border-border px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center rounded-sm p-2 bg-accent-dim text-accent">
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-            <h2 className="text-xl font-semibold tracking-normal text-text-primary uppercase">
-              Privacy Risks Identified
-            </h2>
-          </div>
-
-          <span className="text-sm font-medium text-text-secondary">
-            Step {currentStep} of {totalSteps}
-          </span>
-        </div>
+        {/* HEADER */}
+        <SectionHeader
+          icon={AlertTriangle}
+          title="Privacy Risks Identified"
+          step={{ current: currentStep, total: totalSteps }}
+        />
 
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
@@ -76,36 +68,6 @@ export const PrivacyRisks = withForm({
               />
             )}
           </form.AppField>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <form.AppField
-              name="riskLikelihood"
-              validators={{
-                onChange: privacyRisksSchema.shape.riskLikelihood,
-              }}
-            >
-              {(field) => (
-                <field.RadioGroup
-                  legend="Likelihood"
-                  options={LOW_MEDIUM_HIGH_NA_OPTIONS}
-                />
-              )}
-            </form.AppField>
-
-            <form.AppField
-              name="riskImpact"
-              validators={{
-                onChange: privacyRisksSchema.shape.riskImpact,
-              }}
-            >
-              {(field) => (
-                <field.RadioGroup
-                  legend="Impact"
-                  options={LOW_MEDIUM_HIGH_NA_OPTIONS}
-                />
-              )}
-            </form.AppField>
-          </div>
         </div>
 
         <FormButtons

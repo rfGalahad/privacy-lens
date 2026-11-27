@@ -1,16 +1,11 @@
-import { createFormHookContexts, createFormHook } from '@tanstack/react-form'
-
-import ComboBox from '@/components/ui/ComboBox'
-import TextField from '@/components/ui/TextField'
-import RadioGroup from '@/components/ui/RadioGroup'
-import CheckboxGroup from '@/components/ui/CheckboxGroup'
-
-export const {
-  fieldContext,
-  formContext,
-  useFieldContext,
-  useFormContext
-} = createFormHookContexts()
+import { createFormHook } from '@tanstack/react-form'
+import {
+  TextField,
+  ComboBox,
+  RadioGroup,
+  CheckboxGroup,
+} from '@/components/ui'
+import { fieldContext, formContext } from './formContext'
 
 export const { useAppForm, withForm } = createFormHook({
   fieldContext,

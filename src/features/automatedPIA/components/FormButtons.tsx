@@ -22,7 +22,7 @@ export function FormButtons({
   hideBack = false,
 }: FormButtonsProps) {
   return (
-    <div className="flex flex-col-reverse justify-end gap-3 border-t border-border bg-surface-2 p-4 sm:flex-row sm:gap-4">
+    <div className="flex flex-col-reverse justify-end gap-3 border-t border-border bg-surface p-4 sm:flex-row sm:gap-4">
       {!hideBack && (
         <Button
           label={backLabel}
@@ -36,7 +36,7 @@ export function FormButtons({
       <Button
         label={nextLabel}
         variant="filled"
-        color="accent"
+        color="primary"
         onClick={onNext}
         disabled={nextDisabled || isLoading}
         fullWidth

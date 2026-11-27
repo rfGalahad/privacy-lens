@@ -1,6 +1,5 @@
-import Button from "@/components/ui/Button";
+import { Button, GoogleButton } from "@/components/ui";
 import BrandLogo from "@/components/common/BrandLogo";
-import GoogleButton from "@/components/ui/GoogleButton";
 
 import { useGoogleAuth } from "../hooks/useGoogleAuth";
 import { useLogin } from "../hooks/useLogin";

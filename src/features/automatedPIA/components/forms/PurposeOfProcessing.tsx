@@ -8,6 +8,7 @@ import {
   purposeOfProcessingSchema,
   purposeOfProcessingFieldNames,
 } from '../../schema/purposeOfProcessingSchema'
+import SectionHeader from './SectionHeader'
 
 //-----------------------------------------------------------
 // TYPES
@@ -42,22 +43,15 @@ export const PurposeOfProcessing = withForm({
     }
 
     return (
-      <div className="flex flex-col gap-6 bg-surface rounded-sm">
-        <div className="flex items-center justify-between border-b border-border px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center rounded-sm p-2 bg-accent-dim text-accent">
-              <Target className="h-5 w-5" />
-            </div>
-            <h2 className="text-xl font-semibold tracking-normal text-text-primary uppercase">
-              Purpose of Processing
-            </h2>
-          </div>
+      <div className="flex flex-col gap-6">
+        {/* HEADER */}
+        <SectionHeader
+          icon={Target}
+          title="Purpose of Processing"
+          step={{ current: currentStep, total: totalSteps }}
+        />
 
-          <span className="text-sm font-medium text-text-secondary">
-            Step {currentStep} of {totalSteps}
-          </span>
-        </div>
-
+        {/* FORM */}
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
             name="purposeOfProcessing"
@@ -110,6 +104,7 @@ export const PurposeOfProcessing = withForm({
           </form.AppField>
         </div>
 
+        {/* FORM BUTTONS */}
         <FormButtons
           onBack={handleBack}
           onNext={handleNextClick}

@@ -45,9 +45,9 @@ export const FormStepper = ({
                 title={step.label}
                 className={[
                   'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-medium transition-colors duration-200',
-                  isActive && 'bg-accent text-text-primary',
-                  isDone && !isActive && 'bg-accent/20 text-accent',
-                  !isActive && !isDone && 'bg-white/[0.14] text-white/40',
+                  isActive && 'bg-accent text-text-on-light-primary',
+                  isDone && !isActive && 'bg-accent-dim text-accent',
+                  !isActive && !isDone && 'bg-surface-2 text-text-muted',
                   isClickable ? 'cursor-pointer' : 'cursor-default',
                 ]
                   .filter(Boolean)
@@ -57,7 +57,7 @@ export const FormStepper = ({
               </button>
 
               {!isLast && (
-                <div className="mx-2 h-px flex-1 bg-white/[0.14]">
+                <div className="mx-2 h-px flex-1 bg-border">
                   <div
                     className="h-px bg-accent transition-[width] duration-300"
                     style={{ width: isDone ? '100%' : '0%' }}

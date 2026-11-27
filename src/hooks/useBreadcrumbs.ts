@@ -5,6 +5,7 @@ const LABELS: Record<string, string> = {
   admin: 'Admin',
   'users-roles': 'Users & Roles',
   dashboard: 'Dashboard',
+  pia: 'PIA',
   pias: 'My PIAs',
   new: 'New PIA',
   'action-items': 'Action Items',

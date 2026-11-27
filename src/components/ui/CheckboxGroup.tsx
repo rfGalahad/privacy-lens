@@ -1,4 +1,4 @@
-import { useFieldContext } from '@/lib/form'
+import { useFieldContext } from '@/lib/formContext'
 
 type Option = { label: string; value: string }
 
@@ -8,7 +8,12 @@ type CheckboxGroupProps = {
   required?: boolean
 }
 
-export default function CheckboxGroup({ label, options, required }: CheckboxGroupProps) {
+export const CheckboxGroup = ({ 
+  label, 
+  options, 
+  required 
+}: CheckboxGroupProps) => {
+  
   const field = useFieldContext<string[]>()
   const value = field.state.value ?? []
   const errors = field.state.meta.errors

@@ -9,6 +9,7 @@ import {
   dataFlowStorageSchema,
   dataFlowStorageFieldNames,
 } from '../../schema/dataFlowStorageSchema'
+import SectionHeader from './SectionHeader'
 
 //-----------------------------------------------------------
 // TYPES
@@ -44,20 +45,12 @@ export const DataFlowStorage = withForm({
 
     return (
       <div className="flex flex-col gap-6 bg-surface rounded-sm">
-        <div className="flex items-center justify-between border-b border-border px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center rounded-sm p-2 bg-accent-dim text-accent">
-              <Workflow className="h-5 w-5" />
-            </div>
-            <h2 className="text-xl font-semibold tracking-normal text-text-primary uppercase">
-              Data Flow and Storage
-            </h2>
-          </div>
-
-          <span className="text-sm font-medium text-text-secondary">
-            Step {currentStep} of {totalSteps}
-          </span>
-        </div>
+        {/* HEADER */}
+        <SectionHeader
+          icon={Workflow}
+          title="Data Flow and Storage"
+          step={{ current: currentStep, total: totalSteps }}
+        />
 
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField

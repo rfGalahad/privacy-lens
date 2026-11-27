@@ -1,0 +1,117 @@
+import { useState } from 'react';
+
+import Alert from '@/components/feedback/Alert';
+import { formatDate } from '@/utils/date';
+import type { AnalyzedPIA } from '@/lib/supabase/pia';
+
+import type { FinalizePayload, ResultMode } from '../../types/review';
+import type { PIAReportData } from '../pdf/reportTypes';
+import { useReviewDraft } from '../../hooks/useReviewDraft';
+import { DownloadPdfButton } from '../pdf/DownloadPDFButton';
+
+import {
+  AIAssessmentCard,
+  ComputedScoreCard,
+  RiskList,
+  RecommendationList,
+  GapList,
+} from '../results';
+
+import { AnswersPanel } from './AnswersPanel';
+import { ReviewFooter } from './ReviewFooter';
+
+
+export const ReviewWorkspace = ({ submission }: { submission: AnalyzedPIA }) => {
+
+  const { analysis, formValues } = submission;
+  const isCompleted = submission.status === 'review_completed';
+
+  // A completed submission starts from its saved review, not the AI draft.
+  const [finalized, setFinalized] = useState<FinalizePayload | null>(
+    isCompleted && submission.review && submission.finalLevel
+      ? {
+          review: submission.review,
+          finalLevel: submission.finalLevel,
+          levelJustification: submission.levelJustification ?? '',
+        }
+      : null,
+  );
+  const [mode, setMode] = useState<ResultMode>(isCompleted ? 'finalized' : 'review');
+  const [justFinalized, setJustFinalized] = useState(false);
+
+  const { review: draft, actionsFor, acceptAllPending, pendingCount, totalCount } =
+    useReviewDraft(analysis.result);
+
+  const review = finalized?.review ?? draft;
+
+  const reportData: PIAReportData | null = finalized && {
+    projectName: formValues.projectName,
+    department: formValues.department,
+    dateOfAssessment: formValues.dateOfAssessment,
+    responsibleOfficerName: formValues.responsibleOfficerName,
+    signOffs: {
+      preparedBy: formValues.preparedBy,
+      reviewedBy: formValues.reviewedBy,
+      approvedBy: formValues.approvedBy,
+    },
+    computed: { score: analysis.score, level: analysis.level, breakdown: analysis.breakdown },
+    aiLevel: analysis.result.suggestedRiskLevel,
+    review: finalized.review,
+    finalLevel: finalized.finalLevel,
+    levelJustification: finalized.levelJustification,
+    finalizedAt: formatDate(submission.finalizedAt ?? new Date().toISOString()),
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-text-primary">{submission.projectName}</h1>
+          <p className="text-sm text-text-secondary">
+            {submission.department} · submitted by {submission.submittedBy} on{' '}
+            {formatDate(submission.submittedAt)}
+          </p>
+        </div>
+        {mode === 'finalized' && reportData && <DownloadPdfButton data={reportData} />}
+      </div>
+
+      {mode === 'finalized' && finalized && (
+        <Alert variant="success">
+          {justFinalized
+            ? `Review finalized with final level: ${finalized.finalLevel}. The analyst will be notified.`
+            : `Review completed with final level: ${finalized.finalLevel}.`}
+        </Alert>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <ComputedScoreCard analysis={analysis} />
+        <AIAssessmentCard analysis={analysis} />
+      </div>
+
+      <AnswersPanel values={formValues} />
+
+      <RiskList items={review.risks} mode={mode} actions={actionsFor('risks')} />
+      <GapList items={review.gaps} mode={mode} actions={actionsFor('gaps')} />
+      <RecommendationList
+        items={review.recommendations}
+        mode={mode}
+        actions={actionsFor('recommendations')}
+      />
+
+      {mode === 'review' && (
+        <ReviewFooter
+          pendingCount={pendingCount}
+          totalCount={totalCount}
+          computedLevel={analysis.level}
+          aiLevel={analysis.result.suggestedRiskLevel}
+          onAcceptAllPending={acceptAllPending}
+          onFinalize={(payload) => {
+            setFinalized({ review: draft, ...payload });
+            setJustFinalized(true);
+            setMode('finalized');
+          }}
+        />
+      )}
+    </div>
+  );
+};

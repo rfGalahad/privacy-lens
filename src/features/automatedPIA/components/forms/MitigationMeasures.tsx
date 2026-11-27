@@ -3,11 +3,12 @@ import { withForm } from '@/lib/form'
 
 import { FormButtons } from '../FormButtons'
 import { piaFormDefaultValues } from '../../schema/piaFormSchema'
-import { YES_NO_NA_OPTIONS, LOW_MEDIUM_HIGH_NA_OPTIONS } from '../../schema/sharedEnums'
+import { YES_NO_NA_OPTIONS } from '../../schema/sharedEnums'
 import {
   mitigationMeasuresSchema,
   mitigationMeasuresFieldNames,
 } from '../../schema/mitigationMeasuresSchema'
+import SectionHeader from './SectionHeader'
 
 //-----------------------------------------------------------
 // TYPES
@@ -43,20 +44,12 @@ export const MitigationMeasures = withForm({
 
     return (
       <div className="flex flex-col gap-6 bg-surface rounded-sm">
-        <div className="flex items-center justify-between border-b border-border px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center rounded-sm p-2 bg-accent-dim text-accent">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
-            <h2 className="text-xl font-semibold tracking-normal text-text-primary uppercase">
-              Mitigation Measures
-            </h2>
-          </div>
-
-          <span className="text-sm font-medium text-text-secondary">
-            Step {currentStep} of {totalSteps}
-          </span>
-        </div>
+        {/* HEADER */}
+        <SectionHeader
+          icon={ShieldAlert}
+          title="Mitigation Measures"
+          step={{ current: currentStep, total: totalSteps }}
+        />
 
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
@@ -105,20 +98,6 @@ export const MitigationMeasures = withForm({
               )
             }
           </form.Subscribe>
-
-          <form.AppField
-            name="residualRiskLevel"
-            validators={{
-              onChange: mitigationMeasuresSchema.shape.residualRiskLevel,
-            }}
-          >
-            {(field) => (
-              <field.RadioGroup
-                legend="What is the residual risk level after implementing mitigation measures?"
-                options={LOW_MEDIUM_HIGH_NA_OPTIONS}
-              />
-            )}
-          </form.AppField>
         </div>
 
         <FormButtons

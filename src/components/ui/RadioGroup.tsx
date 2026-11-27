@@ -1,5 +1,5 @@
 import { useId, type ChangeEvent } from "react";
-import { useFieldContext } from "@/lib/form"; 
+import { useFieldContext } from "@/lib/formContext"; 
 
 //-----------------------------------------------------------
 // TYPES
@@ -127,7 +127,7 @@ const RadioItem = ({
 // RADIO GROUP FIELD
 //-----------------------------------------------------------
 
-const RadioGroup = ({
+export const RadioGroup = ({
   legend,
   options,
   hint,

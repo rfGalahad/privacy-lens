@@ -1,31 +1,24 @@
 import { supabase } from "@/lib/supabase/client";
-import type { AuthChangeEvent } from "@supabase/supabase-js";
-import type { User, UserRole } from "@/features/auth/types";
+import type { AuthChangeEvent, User as SupabaseUser } from "@supabase/supabase-js";
+import type { User } from "@/features/auth/types";
 import { getFullName } from "@/utils/string";
-import { getAdminById } from "./admin";
-import { getSubscriberByAuthId } from "./subscribers";
+import { isUserRole, ROLE_CONFIG, type UserRole } from "@/features/auth/roles";
 
 type ResolvedRoles = {
   roles: UserRole[];
   name: string | undefined;
-};
-
-const ROLE_PRIORITY: UserRole[] = ["admin", "subscriber"];
-const ACTIVE_ROLE_KEY = "activeRole";
-
-export const ROLE_ROUTES: Record<UserRole, string> = {
-  admin: "/admin/dashboard",
-  subscriber: "/users/dashboard",
-  unknown: "/subscribe",
-  error: "/auth/error",
+  jobTitle: string;
+  subscriberId: string;
+  privacyLensUserId: string;
 };
 
 
 export function mapSupabaseUser(
-  supabaseUser: NonNullable<Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"]>,
+  supabaseUser: SupabaseUser,
   resolved: ResolvedRoles,
-  activeRole: UserRole
+  activeRole: UserRole | null
 ): User {
+  
   const metadata = supabaseUser.user_metadata ?? {};
   const joinedName = [metadata.given_name, metadata.family_name].filter(Boolean).join(" ");
   const metadataName = metadata.full_name ?? metadata.name ?? (joinedName || undefined);
@@ -36,6 +29,9 @@ export function mapSupabaseUser(
     roles: resolved.roles,
     activeRole,
     name: resolved.name ?? metadataName,
+    jobTitle: resolved.jobTitle,
+    subscriberId: resolved.subscriberId,
+    privacyLensUserId: resolved.privacyLensUserId,
   };
 }
 
@@ -50,43 +46,58 @@ export function isEmailLinkEvent(event: AuthChangeEvent): boolean {
 }
 
 export async function resolveUserRoles(authUserId: string): Promise<ResolvedRoles> {
-  const roles: UserRole[] = [];
-  let name: string | undefined;
+  
+  const [staffRes, tenantRes] = await Promise.all([
+    supabase.from("admins")
+      .select("name, email, role")
+      .eq("id", authUserId)
+      .maybeSingle(),
+    supabase.from("subscribers")
+      .select(`
+        subscriber_id, first_name, middle_name, last_name, suffix, email,
+        privacy_lens_users (
+          user_id, job_title,
+          privacy_lens_user_roles ( role )
+        )
+      `)
+      .eq("auth_user_id", authUserId)
+      .maybeSingle(),
+  ]);
 
-  const { data: admin, error: adminError } = await getAdminById(authUserId);
-  if (adminError) return { roles: ["error"], name: undefined };
-  if (admin) {
-    roles.push("admin");
-    name = admin.name ?? undefined;
+  if (staffRes.error || tenantRes.error) {
+    throw new Error("Failed to resolve user roles");
   }
 
-  const { data: subscriber, error: subscriberError } = await getSubscriberByAuthId(authUserId);
-  if (subscriberError) return { roles: ["error"], name: undefined };
-  if (subscriber) {
-    roles.push("subscriber");
-    name = name ?? getFullName(subscriber) ?? undefined;
-  }
+  const staff = staffRes.data;
+  const sub = tenantRes.data;
+  const pl = Array.isArray(sub?.privacy_lens_users)
+    ? sub?.privacy_lens_users[0]
+    : sub?.privacy_lens_users;
 
-  if (roles.length === 0) {
-    return { roles: ["unknown"], name: undefined };
-  }
+  const found = [
+    staff?.role,
+    ...(pl?.privacy_lens_user_roles ?? []).map((r) => r.role),
+  ].filter(isUserRole);
 
-  return { roles, name };
+  return {
+    roles: [...new Set(found)],
+    name: staff?.name ?? (sub ? getFullName(sub) : undefined) ?? undefined,
+    jobTitle: pl?.job_title ?? undefined,
+    subscriberId: sub?.subscriber_id,
+    privacyLensUserId: pl?.user_id,
+  };
 }
 
-export function resolveActiveRole(roles: UserRole[]): UserRole {
-  const stored = localStorage.getItem(ACTIVE_ROLE_KEY) as UserRole | null;
-  if (stored && roles.includes(stored)) return stored;
+const roleKey = (userId: string) => `activeRole:${userId}`;
 
-  for (const candidate of ROLE_PRIORITY) {
-    if (roles.includes(candidate)) return candidate;
-  }
-  return roles[0];
+export function resolveActiveRole(userId: string, roles: UserRole[]): UserRole | null {
+  const stored = localStorage.getItem(roleKey(userId));
+  if (isUserRole(stored) && roles.includes(stored)) return stored;
+  return [...roles].sort((a, b) => ROLE_CONFIG[a].priority - ROLE_CONFIG[b].priority)[0] ?? null;
 }
 
-export function persistActiveRole(role: UserRole) {
-  localStorage.setItem(ACTIVE_ROLE_KEY, role);
-}
+export const persistActiveRole = (userId: string, role: UserRole) =>
+  localStorage.setItem(roleKey(userId), role);
 
 export async function getSession() {
   const { data, error } = await supabase.auth.getSession();
@@ -100,8 +111,10 @@ export async function signInWithPassword(email: string, password: string) {
 }
 
 export async function signOut() {
+  const { data } = await supabase.auth.getUser();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
+  if (data.user) localStorage.removeItem(roleKey(data.user.id));
 }
 
 export async function getCurrentUser() {
@@ -110,7 +123,7 @@ export async function getCurrentUser() {
   if (!data.user) throw new Error("No user found");
 
   const resolved = await resolveUserRoles(data.user.id);
-  const activeRole = resolveActiveRole(resolved.roles);
+  const activeRole = resolveActiveRole(data.user.id, resolved.roles);
   return mapSupabaseUser(data.user, resolved, activeRole);
 }
 

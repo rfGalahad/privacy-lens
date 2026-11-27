@@ -1,8 +1,7 @@
 import { LogIn } from "lucide-react";
 
 import PDGBackground from "@/assets/pdg-background.png";
-import Button from "@/components/ui/Button";
-import GoogleButton from "@/components/ui/GoogleButton";
+import { Button, GoogleButton } from "@/components/ui";
 
 import ValidationRules from "../components/ValidationRules";
 import PasswordStrength from "../components/PasswordStrength";

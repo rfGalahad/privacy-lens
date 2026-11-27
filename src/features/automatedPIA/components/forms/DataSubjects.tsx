@@ -8,6 +8,7 @@ import {
   dataSubjectsSchema,
   dataSubjectsFieldNames,
 } from '../../schema/dataSubjectsSchema'
+import SectionHeader from './SectionHeader'
 
 //-----------------------------------------------------------
 // TYPES
@@ -42,22 +43,15 @@ export const DataSubjects = withForm({
     }
 
     return (
-      <div className="flex flex-col gap-6 bg-surface rounded-sm">
-        <div className="flex items-center justify-between border-b border-border px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center rounded-sm p-2 bg-accent-dim text-accent">
-              <Users className="h-5 w-5" />
-            </div>
-            <h2 className="text-xl font-semibold tracking-normal text-text-primary uppercase">
-              Data Subjects
-            </h2>
-          </div>
+      <div className="flex flex-col gap-6">
+        {/* HEADER */}
+        <SectionHeader
+          icon={Users}
+          title="Data Subjects"
+          step={{ current: currentStep, total: totalSteps }}
+        />
 
-          <span className="text-sm font-medium text-text-secondary">
-            Step {currentStep} of {totalSteps}
-          </span>
-        </div>
-
+        {/* FORM */}
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
             name="dataSubjects"
@@ -95,6 +89,7 @@ export const DataSubjects = withForm({
           </form.Subscribe>
         </div>
 
+        {/* FORM BUTTONS */}
         <FormButtons
           onBack={handleBack}
           onNext={handleNextClick}

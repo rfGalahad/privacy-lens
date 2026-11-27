@@ -9,10 +9,33 @@
   --color-surface-2: var(--color-surface-2);
   --color-surface-3: var(--color-surface-3);
   --color-border: var(--color-border);
+  --color-border-2: var(--color-border-2);
+  
+  --color-selected: var(--color-selected);
+  --color-selected-text: var(--color-selected-text);
+  --color-hover: var(--color-hover);
 
   --color-accent: var(--color-accent);
   --color-accent-hover: var(--color-accent-hover);
   --color-accent-dim: var(--color-accent-dim);
+
+  --color-danger: var(--color-danger);
+
+  --color-alert-info-bg: var(--color-alert-info-bg);
+  --color-alert-info-border: var(--color-alert-info-border);
+  --color-alert-info-text: var(--color-alert-info-text);
+
+  --color-alert-success-bg: var(--color-alert-success-bg);
+  --color-alert-success-border: var(--color-alert-success-border);
+  --color-alert-success-text: var(--color-alert-success-text);
+
+  --color-alert-warning-bg: var(--color-alert-warning-bg);
+  --color-alert-warning-border: var(--color-alert-warning-border);
+  --color-alert-warning-text: var(--color-alert-warning-text);
+
+  --color-alert-error-bg: var(--color-alert-error-bg);
+  --color-alert-error-border: var(--color-alert-error-border);
+  --color-alert-error-text: var(--color-alert-error-text);
 
   --color-text-primary: var(--color-text-primary);
   --color-text-secondary: var(--color-text-secondary);
@@ -42,15 +65,6 @@
 
   --font-display: var(--font-display);
   --font-body: var(--font-body);
-
-  --spacing-1: var(--spacing-1);
-  --spacing-2: var(--spacing-2);
-  --spacing-3: var(--spacing-3);
-  --spacing-4: var(--spacing-4);
-  --spacing-5: var(--spacing-5);
-  --spacing-6: var(--spacing-6);
-  --spacing-7: var(--spacing-7);
-  --spacing-8: var(--spacing-8);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -85,16 +99,40 @@
 /* ── DARK MODE (Default)  ────────────────────────────────────── */
 
 :root {
+
   --color-bg:        #020d1c;
   --color-surface:   #071a35;
   --color-surface-2: #0c2444;
   --color-surface-3: #12305c; /* raised: modals, popovers, dropdowns */
 
+  --color-hover:         var(--color-surface-2);
+  --color-selected:      var(--color-accent-dim);
+  --color-selected-text: var(--color-accent);
+
   --color-border:    #123060;
+  --color-border-2:  rgba(247, 207, 19, 0.35); /* accent-tinted */
 
   --color-accent:       #F7CF13;
   --color-accent-hover: #ffd93d;
   --color-accent-dim:   rgba(247, 207, 19, 0.15);
+
+  --color-danger: #e5484d;
+
+  --color-alert-info-bg:       rgba(56, 189, 248, 0.10);
+  --color-alert-info-border:   rgba(56, 189, 248, 0.30);
+  --color-alert-info-text:     #7dd3fc;
+
+  --color-alert-success-bg:     rgba(61, 220, 132, 0.10);
+  --color-alert-success-border: rgba(61, 220, 132, 0.30);
+  --color-alert-success-text:   #6ee7a8;
+
+  --color-alert-warning-bg:     rgba(255, 176, 32, 0.10);
+  --color-alert-warning-border: rgba(255, 176, 32, 0.30);
+  --color-alert-warning-text:   #ffc85c;
+
+  --color-alert-error-bg:       rgba(255, 92, 92, 0.10);
+  --color-alert-error-border:   rgba(255, 92, 92, 0.30);
+  --color-alert-error-text:     #ff8a8a;
 
   --color-text-primary:   #e8f0fb;
   --color-text-secondary: #7a9cc4;
@@ -149,20 +187,44 @@
 /* ── LIGHT MODE ────────────────────────────────────── */
 
 [data-theme="light"] {
-  --color-bg:        #fff;
-  --color-surface:   #f0f4fa;
-  --color-surface-2: #e8eef7;
+
+  --color-bg:        #fafafa;
+  --color-surface:   #ffff;
+  --color-surface-2: #f0f0f0;
   --color-surface-3: #ffffff; /* raised: modals, popovers, dropdowns */
 
+  --color-hover:         #f2f2f2;
+  --color-selected:      #ebebeb;
+  --color-selected-text: var(--color-text-primary);
+
   --color-border:    #c8d5e8;
+  --color-border-2:  var(--color-border); /* same as the regular border */
 
   --color-accent:       #FFA000;
   --color-accent-hover: #ffd93d;
-  --color-accent-dim:   rgba(7, 26, 53, 0.12);
+  --color-accent-dim:   #ebebeb;
+
+  --color-danger: #e5484d;
 
   --color-text-primary:   #071a35;
   --color-text-secondary: #2e4d72;
   --color-text-muted:     #4a6a94;
+
+  --color-alert-info-bg:       #f0f9ff;
+  --color-alert-info-border:   #bae6fd;
+  --color-alert-info-text:     #0369a1;
+
+  --color-alert-success-bg:     #f0fdf4;
+  --color-alert-success-border: #bbf7d0;
+  --color-alert-success-text:   #15803d;
+
+  --color-alert-warning-bg:     #fffbeb;
+  --color-alert-warning-border: #fde68a;
+  --color-alert-warning-text:   #b45309;
+
+  --color-alert-error-bg:       #fef2f2;
+  --color-alert-error-border:   #fecaca;
+  --color-alert-error-text:     #b91c1c;
 
   --color-text-on-light-primary:   #ffffff;
   --color-text-on-light-secondary: #c2d4e8;
@@ -189,4 +251,60 @@
   --shadow-glow: 0 0 40px rgba(108, 99, 255, 0.10);
   --shadow-sm:   0 1px 2px rgba(7, 26, 53, 0.06);
   --shadow-md:   0 8px 24px rgba(7, 26, 53, 0.10);
+}
+
+@keyframes enter-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes enter-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes enter-pop {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+.enter-row-fade {
+  animation: enter-fade 300ms ease-out both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+.enter-row {
+  animation: enter-up 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+.enter-bar {
+  transform-origin: left;
+  animation: bar-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+.enter-pop {
+  animation: enter-pop 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) :is(.enter-row, .enter-row-fade, .enter-bar, .enter-pop) {
+    animation: none;
+  }
+}
+
+.reveal-scope:not([data-inview]),
+.reveal-scope:not([data-inview]) :is(.enter-row, .enter-row-fade, .enter-bar, .enter-pop) {
+  animation-play-state: paused;
+}
+
+:root[data-motion='off'] :is(.enter-row, .enter-row-fade, .enter-bar, .enter-pop) {
+  animation: none;
 }

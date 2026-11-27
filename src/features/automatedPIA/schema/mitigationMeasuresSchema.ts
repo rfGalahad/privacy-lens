@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { yesNoNaSchema, lowMediumHighNaSchema } from './sharedEnums'
+import { yesNoNaSchema } from './sharedEnums'
 
 export const mitigationMeasuresSchema = z.object({
   existingControls: z
@@ -9,7 +9,6 @@ export const mitigationMeasuresSchema = z.object({
 
   additionalControlsRequired: yesNoNaSchema,
   additionalControlsSpecify: z.string(),
-  residualRiskLevel: lowMediumHighNaSchema,
 })
 
 export type MitigationMeasuresValues = z.infer<typeof mitigationMeasuresSchema>

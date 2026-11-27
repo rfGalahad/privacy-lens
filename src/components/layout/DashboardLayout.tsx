@@ -9,7 +9,7 @@ import { useBreadcrumbs } from '@/hooks/useBreadcrumbs';
 const DashboardLayout = () => {
 
   const breadcrumbs = useBreadcrumbs();
-
+  
   return (
     <div className="h-screen flex flex-col">
       <Topbar />

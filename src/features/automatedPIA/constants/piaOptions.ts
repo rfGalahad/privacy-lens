@@ -11,10 +11,11 @@ export const DEPARTMENT_OPTIONS: DropdownOption[] = [
 ]
 
 export const DATA_CATEGORY_OPTIONS = [
-  { label: 'Basic Personal Data', value: 'basic' },
-  { label: 'Sensitive Personal Data', value: 'sensitive' },
+  { label: 'Personal Information', value: 'personal' },
+  { label: 'Sensitive Personal Information', value: 'sensitive' },
+  { label: 'Privileged Information', value: 'privileged' },
   { label: 'N/A', value: 'na' },
-]
+];
 
 export const DATA_SUBJECT_OPTIONS = [
   { label: 'Customers', value: 'customers' },

@@ -3,6 +3,7 @@ import { withForm } from '@/lib/form'
 
 import { FormButtons } from '../FormButtons'
 import { piaFormDefaultValues } from '../../schema/piaFormSchema'
+import SectionHeader from './SectionHeader'
 
 //-----------------------------------------------------------
 // TYPES
@@ -39,20 +40,12 @@ export const ApprovalSignOff = withForm({
     
     return (
       <div className="flex flex-col gap-6 bg-surface rounded-sm">
-        <div className="flex items-center justify-between border-b border-border px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center rounded-sm p-2 bg-accent-dim text-accent">
-              <FileSignature className="h-5 w-5" />
-            </div>
-            <h2 className="text-xl font-semibold tracking-normal text-text-primary uppercase">
-              Approval and Sign-off
-            </h2>
-          </div>
-
-          <span className="text-sm font-medium text-text-secondary">
-            Step {currentStep} of {totalSteps}
-          </span>
-        </div>
+        {/* HEADER */}
+        <SectionHeader
+          icon={FileSignature}
+          title="Approval and Sign-off"
+          step={{ current: currentStep, total: totalSteps }}
+        />
 
         <div className='flex flex-col gap-6 px-4'>
           {SIGN_OFF_ROWS.map(({ key, label }) => (

@@ -4,6 +4,7 @@ import { getSubscriberByAuthId } from "@/lib/supabase/subscribers";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export function useSubscriber() {
+  
   const { user, isAuthenticated } = useAuth();
 
   return useQuery({

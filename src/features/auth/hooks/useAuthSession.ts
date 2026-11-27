@@ -7,11 +7,11 @@ import {
   onAuthStateChange,
   mapSupabaseUser,
   resolveUserRoles,
-  ROLE_ROUTES,
   resolveActiveRole,
 } from "@/lib/supabase/auth";
 
 import type { AuthAction } from "../types";
+import { AUTH_ROUTES } from "../roles";
 
 
 export function useAuthSession(dispatch: Dispatch<AuthAction>) {
@@ -44,7 +44,7 @@ export function useAuthSession(dispatch: Dispatch<AuthAction>) {
         const resolved = await resolveUserRoles(session.user.id);
         if (cancelled) return;
 
-        const activeRole = resolveActiveRole(resolved.roles);
+        const activeRole = resolveActiveRole(session.user.id, resolved.roles);
         const user = mapSupabaseUser(session.user, resolved, activeRole);
 
         userIdRef.current = session.user.id;
@@ -57,12 +57,10 @@ export function useAuthSession(dispatch: Dispatch<AuthAction>) {
         console.error("useAuthSession: failed to resolve session:", err);
         userIdRef.current = null;
         dispatch({ type: "AUTH_LOGOUT" });
-        navigateRef.current(ROLE_ROUTES.error);
+        navigateRef.current(AUTH_ROUTES.error);
       }
     }
 
-    // supabase-js v2 fires INITIAL_SESSION on subscribe, so a separate
-    // getSession() call is redundant and causes a duplicate resolve.
     const { data: { subscription } } = onAuthStateChange((_event, session) => {
       // Don't await Supabase calls directly inside this callback; it can
       // deadlock the client. Defer to the next tick.

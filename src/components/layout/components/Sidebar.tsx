@@ -2,19 +2,15 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   ClipboardList,
-  Building2,
   ScrollText,
   Settings,
   Users,
-  SlidersHorizontal,
-  Plug,
-  Activity,
   Rss,
-  PlusCircle,
   type LucideIcon,
 } from "lucide-react";
-import type { UserRole } from "@/features/auth/types";
+
 import { useAuth } from "@/features/auth";
+import { ROLE_CONFIG, type UserRole } from "@/features/auth/roles";
 
 //-----------------------------------------------------------
 // TYPES
@@ -33,62 +29,54 @@ export interface SidebarProps {
   collapsed?: boolean;
 }
 
+type NavDef = Omit<SidebarItem, "path"> & { to: string };
+
 //-----------------------------------------------------------
 // CONSTANTS
 //-----------------------------------------------------------
 
-// 5.2 User Dashboard
-
-
-const USER_ITEMS: SidebarItem[] = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/users/dashboard" },
-  { key: "quick-start", label: "Quick Start", icon: PlusCircle, path: "/users/pias/new" },
-  { key: "my-pias", label: "My PIAs", icon: ClipboardList, path: "/users/pias" },
-//  { key: "action-items", label: "Action Items", icon: ListChecks, path: "/users/action-items" },
-//  { key: "compliance", label: "Compliance", icon: ShieldCheck, path: "/users/compliance" },
-//  { key: "risk-register", label: "Risk Register", icon: AlertTriangle, path: "/users/risk-register" },
-//  { key: "reports", label: "Reports", icon: FileBarChart2, path: "/users/reports" },
-//  { key: "vendor-assessments", label: "Vendor Assessments", icon: Building2, path: "/users/vendors" },
-  { key: "activity-feed", label: "Recent Activity", icon: Rss, path: "/users/activity" },
-  { key: "settings", label: "Settings", icon: Settings, path: "/users/settings" },
+const ANALYST_NAV: NavDef[] = [
+  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "dashboard" },
+  { key: "my-pias", label: "My PIAs", icon: ClipboardList, to: "pias" },
+  { key: "activity-feed", label: "Recent Activity", icon: Rss, to: "activity" },
+  { key: "settings", label: "Settings", icon: Settings, to: "settings" },
 ];
 
-// 5.1 Admin Panel
-const ADMIN_ITEMS: SidebarItem[] = [
-  { key: "admin-dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
-  { key: "user-management", label: "Users & Roles", icon: Users, path: "/admin/users-roles" },
-  { key: "system-config", label: "System Configuration", icon: SlidersHorizontal, path: "/admin/config" },
-  { key: "tenant-management", label: "Tenant Management", icon: Building2, path: "/admin/tenants" },
-  { key: "integrations", label: "Integrations", icon: Plug, path: "/admin/integrations" },
-  { key: "audit-log", label: "Audit Log", icon: ScrollText, path: "/admin/audit-log" },
-  { key: "system-health", label: "System Health", icon: Activity, path: "/admin/system-health" },
-  { key: "settings", label: "Settings", icon: Settings, path: "/admin/settings" },
+const ADMIN_NAV: NavDef[] = [
+  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "dashboard" },
+  { key: "user-management", label: "Users & Roles", icon: Users, to: "users-roles" },
+  { key: "pia", label: "PIA Management", icon: ClipboardList, to: "pia" },
+  { key: "activity-log", label: "Activity Log", icon: ScrollText, to: "activity-log" },
+  { key: "settings", label: "Settings", icon: Settings, to: "settings" },
 ];
 
-const ITEMS_BY_ROLE: Record<UserRole, SidebarItem[]> = {
-  admin: ADMIN_ITEMS,
-  subscriber: USER_ITEMS,
-  unknown: [],
-  error: [],
+// Reviewer reuses the analyst pages today (same route children in App.tsx)
+const NAV_BY_ROLE: Record<UserRole, NavDef[]> = {
+  admin: ADMIN_NAV,
+  reviewer: ANALYST_NAV,
+  analyst: ANALYST_NAV,
 };
+
+function buildItems(role: UserRole): SidebarItem[] {
+  const base = ROLE_CONFIG[role].basePath;
+  return NAV_BY_ROLE[role].map(({ to, ...rest }) => ({ ...rest, path: `${base}/${to}` }));
+}
 
 //-----------------------------------------------------------
 // SIDEBAR
 //-----------------------------------------------------------
 
-export default function Sidebar({
-  items,
-  collapsed = false,
-}: SidebarProps) {
+export default function Sidebar({ items, collapsed = false }: SidebarProps) {
 
   const { user } = useAuth();
-  const resolvedItems = items ?? ITEMS_BY_ROLE[user?.activeRole ?? "unknown"];
+  const role = user?.activeRole ?? null;
+  const resolvedItems = items ?? (role ? buildItems(role) : []);
 
   return (
     <nav
       aria-label="Primary"
       className={`
-        h-[calc(100vh-56px)] bg-surface
+        h-[calc(100vh-56px)] bg-bg
         border-r border-border
         py-4 px-3
         overflow-y-auto shrink-0
@@ -111,7 +99,7 @@ export default function Sidebar({
                     ${collapsed ? "justify-center px-0" : ""}
                     ${
                       isActive
-                        ? "bg-accent-dim text-accent font-semibold in-data-[theme='light']:text-text-primary"
+                        ? "bg-selected text-selected-text font-semibold"
                         : "text-text-secondary hover:bg-surface-2 hover:text-text-primary"
                     }
                   `}

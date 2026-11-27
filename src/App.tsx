@@ -9,9 +9,50 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/provider/theme/ThemeProvider";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import EmptyPage from "@/components/feedback/EmptyPage";
-import { ResultPreviewPage } from "./features/automatedPIA/components/results/ResultPreviewPage";
+import { PIAManagementPage } from "./features/automatedPIA/pages/PIAManagementPage";
+import { SubmissionReviewPage } from "./features/automatedPIA/pages/SubmissionReviewPage";
+import { PIAListPage } from "./features/automatedPIA/pages/MyPIAListPage";
+import { PIADetailPage } from "./features/automatedPIA/components/details/PIADetailPage";
+import { SettingsPage } from "./features/settings/pages/SettingsPage";
+import { applyMotion, readMotion } from "./provider/motion/motion";
+import { AdminDashboardPage, AnalystDashboardPage } from "./features/dashboard";
+import { ActivityLogPage, RecentActivityPage } from "./features/activityLog";
+import { UserManagementPage } from "./features/users";
+import { RequireRole } from "./features/auth/RequireRole";
+
+
+const analystRoutes = (
+  <>
+    <Route path="dashboard" element={<AnalystDashboardPage />} />
+    <Route path="pias" element={<PIAListPage />} />
+    <Route path="pias/new" element={<QuickStartPIAPage />} />
+    <Route path="pias/:id" element={<PIADetailPage />} />
+    <Route path="compliance" element={<EmptyPage />} />
+    <Route path="risk-register" element={<EmptyPage />} />
+    <Route path="reports" element={<EmptyPage />} />
+    <Route path="vendors" element={<EmptyPage />} />
+    <Route path="activity" element={<RecentActivityPage />} />
+    <Route path="settings" element={<SettingsPage />} />
+  </>
+);
+
+const adminRoutes = (
+  <>
+    <Route path="dashboard" element={<AdminDashboardPage />} />
+    <Route path="pia" element={<PIAManagementPage />} />
+    <Route path="pia/:id" element={<SubmissionReviewPage />} />
+    <Route path="users-roles" element={<UserManagementPage />} />
+    <Route path="config" element={<EmptyPage />} />
+    <Route path="tenants" element={<EmptyPage />} />
+    <Route path="integrations" element={<EmptyPage />} />
+    <Route path="activity-log" element={<ActivityLogPage />} />
+    <Route path="system-health" element={<EmptyPage />} />
+    <Route path="settings" element={<SettingsPage />} />
+  </>
+);
 
 const queryClient = new QueryClient();
+applyMotion(readMotion());
 
 export default function App() {
   return (
@@ -25,38 +66,30 @@ export default function App() {
               <Route path="/setup-account" element={<SetupAccountPage />} />
               <Route path="/auth/error" element={<SubscribePage />} /> {/* still needs fixing */}
 
-
               {/* Authenticated */}
               <Route element={<RequireAuth />}>
                 <Route path="/subscribe" element={<SubscribePage />} />
 
-                {/* Authenticated AND subscribed */}
-                <Route element={<RequireSubscription />}>
-                  <Route path="/users" element={<DashboardLayout />}>
-                    <Route path='dashboard' element={<EmptyPage />} />
-                      <Route path='pias/new' element={<QuickStartPIAPage />} />
-                      <Route path='pias' element={<EmptyPage />} />
-                      <Route path='action-items' element={<ResultPreviewPage />} />
-                      <Route path='compliance' element={<EmptyPage />} />
-                      <Route path='risk-register' element={<EmptyPage />} />
-                      <Route path='reports' element={<EmptyPage />} />
-                      <Route path='vendors' element={<EmptyPage />} />
-                      <Route path='activity' element={<EmptyPage />} />
-                      <Route path='settings' element={<EmptyPage />} />
-                    </Route>
-                  </Route>
+                <Route element={<RequireRole role="admin" />}>
                   <Route path="/admin" element={<DashboardLayout />}>
-                    <Route path='dashboard' element={<EmptyPage />} />
-                      <Route path='users-roles' element={<EmptyPage />} />
-                      <Route path='config' element={<EmptyPage />} />
-                      <Route path='tenants' element={<EmptyPage />} />
-                      <Route path='integrations' element={<EmptyPage />} />
-                      <Route path='audit-log' element={<EmptyPage />} />
-                      <Route path='system-health' element={<EmptyPage />} />
-                      <Route path='settings' element={<EmptyPage />} />
+                    {adminRoutes}
                   </Route>
                 </Route>
 
+                <Route element={<RequireRole role="reviewer" />}>
+                  <Route path="/reviewer" element={<DashboardLayout />}>
+                    {analystRoutes}
+                  </Route>
+                </Route>
+
+                <Route element={<RequireRole role="analyst" />}>
+                  <Route element={<RequireSubscription />}>
+                    <Route path="/analyst" element={<DashboardLayout />}>
+                      {analystRoutes}
+                    </Route>
+                  </Route>
+                </Route>
+              </Route>
 
               <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
