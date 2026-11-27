@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { PIAReportData } from './reportTypes';
 
 export const DownloadPdfButton = ({ data }: { data: PIAReportData }) => {
+  
   const [isGenerating, setIsGenerating] = useState(false);
   const [hasError, setHasError] = useState(false);
 

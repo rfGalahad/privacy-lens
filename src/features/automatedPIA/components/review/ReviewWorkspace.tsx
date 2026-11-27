@@ -69,7 +69,7 @@ export const ReviewWorkspace = ({ submission }: { submission: AnalyzedPIA }) => 
           <h1 className="text-2xl font-bold text-text-primary">{submission.projectName}</h1>
           <p className="text-sm text-text-secondary">
             {submission.department} · submitted by {submission.submittedBy} on{' '}
-            {formatDate(submission.submittedAt)}
+            {submission.submittedAt ? formatDate(submission.submittedAt) : '-'}
           </p>
         </div>
         {mode === 'finalized' && reportData && <DownloadPdfButton data={reportData} />}

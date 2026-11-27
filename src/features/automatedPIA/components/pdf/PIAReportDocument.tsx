@@ -11,7 +11,6 @@ const LEVEL_COLORS: Record<RiskLevel, string> = {
 };
 
 const BREAKDOWN_LABELS = [
-  ['base', 'Likelihood × impact'],
   ['sensitivity', 'Data sensitivity'],
   ['exposure', 'Exposure'],
   ['gaps', 'Control gaps'],

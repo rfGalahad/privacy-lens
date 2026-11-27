@@ -17,7 +17,7 @@ import { getActivityEvent } from '@/features/activityLog/activityEvent';
 const DEFAULT_LIMIT = 5;
 
 const getEventHref = (event: ActivityLog): string | null =>
-  event.piaId ? `/users/pias/${event.piaId}` : null;
+  event.targetId ? `/users/pias/${event.targetId}` : null;
 
 /** Shared by the link and non-link rows so both align identically. */
 const ROW_CLASS = '-mx-2 -my-1 flex min-w-0 flex-1 items-start justify-between gap-3 rounded-md px-2 py-1';
@@ -58,12 +58,12 @@ export const ActivityFeed = ({
               <div className="min-w-0">
                 <span className="sr-only">{label}: </span>
                 <ItemTitle className="truncate underline-offset-4 group-hover/link:underline group-focus-visible/link:underline">
-                  {event.projectName ?? label}
+                  {event.targetLabel ?? label}
                 </ItemTitle>
                 <ItemDescription className="mt-1">{event.action}</ItemDescription>
                 <ItemDescription className="mt-0.5 tabular-nums text-text-muted">
-                  <time dateTime={event.date} title={formatDate(event.date)}>
-                    {formatRelative(event.date)}
+                  <time dateTime={event.createdAt} title={formatDate(event.createdAt)}>
+                    {formatRelative(event.createdAt)}
                   </time>
                 </ItemDescription>
               </div>

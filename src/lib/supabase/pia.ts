@@ -355,6 +355,35 @@ export async function finalizeReview(id: string) {
 // TEMPORARY: keep until you log AI usage somewhere
 //-----------------------------------------------------------
 
+export interface UserAIUsage {
+  usedToday: number;
+  usedThisMonth: number;
+  dailyLimit: number;
+  monthlyLimit: number;
+}
+
+// Keep these in sync with the limits enforced in the analyze-pia edge function.
+const DAILY_LIMIT = 5;
+const MONTHLY_LIMIT = 50;
+
+export async function getMyAIUsage(): Promise<UserAIUsage> {
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+
+  const count = async (since: string) => {
+    const { count, error } = await supabase
+      .from('pia_assessments')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', since);
+    if (error) throw error;
+    return count ?? 0;
+  };
+
+  const [usedToday, usedThisMonth] = await Promise.all([count(startOfDay), count(startOfMonth)]);
+  return { usedToday, usedThisMonth, dailyLimit: DAILY_LIMIT, monthlyLimit: MONTHLY_LIMIT };
+}
+
 export async function getAIUsage() {
   const { data, error } = await supabase.from('ai_usage_summary').select('*').single();
   if (error) throw error;
@@ -367,3 +396,5 @@ export async function getAIUsage() {
     aiEnabled: true, // still static; move to a settings table if you want a kill switch
   };
 }
+
+export type AIUsage = Awaited<ReturnType<typeof getAIUsage>>;

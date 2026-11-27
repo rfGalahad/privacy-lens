@@ -1,11 +1,11 @@
-import Alert from '@/components/feedback/Alert';
-import { SectionCard, Toggle } from '@/components/ui';
-import type { MOCK_AI_USAGE } from '@/lib/supabase/pia';
 import { Cpu } from 'lucide-react';
 import { useState } from 'react';
+import Alert from '@/components/feedback/Alert';
+import { SectionCard, Toggle } from '@/components/ui';
+import type { AIUsage } from '@/lib/supabase/pia';
 
 
-export const AiControlCard = ({ usage }: { usage: typeof MOCK_AI_USAGE }) => {
+export const AiControlCard = ({ usage }: { usage: AIUsage }) => {
 
   const [enabled, setEnabled] = useState(usage.aiEnabled);
 

@@ -1,7 +1,6 @@
 import { Sparkles } from 'lucide-react';
-import type { MOCK_USAGE } from '../mockDashboard';
-import { ResultSection } from '@/features/automatedPIA/components/results/ResultSection';
-
+import type { UserAIUsage } from '@/lib/supabase/pia';
+import { SectionCard } from '@/components/ui';
 
 
 const Meter = ({ label, used, limit }: { label: string; used: number; limit: number }) => {
@@ -22,11 +21,11 @@ const Meter = ({ label, used, limit }: { label: string; used: number; limit: num
   );
 };
 
-export const UsageCard = ({ usage }: { usage: typeof MOCK_USAGE }) => (
-  <ResultSection icon={Sparkles} title="AI Analyses">
+export const UsageCard = ({ usage }: { usage: UserAIUsage  }) => (
+  <SectionCard icon={Sparkles} title="AI Analyses">
     <div className="flex flex-col gap-4">
       <Meter label="Today" used={usage.usedToday} limit={usage.dailyLimit} />
       <Meter label="This month" used={usage.usedThisMonth} limit={usage.monthlyLimit} />
     </div>
-  </ResultSection>
+  </SectionCard>
 );
