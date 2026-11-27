@@ -1,5 +1,4 @@
-import type { RiskLevel } from '@/lib/supabase/pia';
-import type { PIAListItem } from '../automatedPIA/components/list/mockPias';
+import type { PIAListRow, RiskLevel } from '@/lib/supabase/pia';
 import { RISK_LEVEL_ORDER } from '../automatedPIA/constants/riskLevel';
 
 
@@ -8,7 +7,7 @@ const DAY_MS = 86_400_000;
 export const REVIEW_SLA_DAYS = 3;
 
 /** Final level once reviewed, otherwise the higher of the computed and AI levels. */
-export const effectiveLevel = (pia: PIAListItem): RiskLevel | null => {
+export const effectiveLevel = (pia: PIAListRow): RiskLevel | null => {
   if (pia.finalLevel) return pia.finalLevel;
   if (!pia.computedLevel || !pia.aiLevel) return null;
   return RISK_LEVEL_ORDER.indexOf(pia.computedLevel) >= RISK_LEVEL_ORDER.indexOf(pia.aiLevel)
@@ -18,14 +17,14 @@ export const effectiveLevel = (pia: PIAListItem): RiskLevel | null => {
 
 export const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / DAY_MS);
 
-export const getStatusCounts = (items: PIAListItem[]) => ({
+export const getStatusCounts = (items: PIAListRow[]) => ({
   total: items.length,
   draft: items.filter((p) => p.status === 'draft').length,
   waiting: items.filter((p) => p.status === 'pending_review').length,
   completed: items.filter((p) => p.status === 'review_completed').length,
 });
 
-export const getRiskCounts = (items: PIAListItem[]): Record<RiskLevel, number> => {
+export const getRiskCounts = (items: PIAListRow[]): Record<RiskLevel, number> => {
   const counts: Record<RiskLevel, number> = { low: 0, medium: 0, high: 0, critical: 0 };
   for (const pia of items) {
     const level = effectiveLevel(pia);
@@ -37,12 +36,12 @@ export const getRiskCounts = (items: PIAListItem[]): Record<RiskLevel, number> =
 export type ProjectKind = 'draft' | 'high_risk' | 'slow_review';
 
 export interface ProjectItem {
-  pia: PIAListItem;
+  pia: PIAListRow;
   kind: ProjectKind;
   message: string;
 }
 
-export const getProjectItems = (items: PIAListItem[]): ProjectItem[] => {
+export const getProjectItems = (items: PIAListRow[]): ProjectItem[] => {
   const result: ProjectItem[] = [];
 
   for (const pia of items) {
