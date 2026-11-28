@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 import type { AuthChangeEvent, User as SupabaseUser } from "@supabase/supabase-js";
+
 import type { User } from "@/features/auth/types";
 import { getFullName } from "@/utils/string";
 import { isUserRole, ROLE_CONFIG, type UserRole } from "@/features/auth/roles";
@@ -12,6 +13,41 @@ type ResolvedRoles = {
   privacyLensUserId: string;
 };
 
+function roleFallbackName(roles: UserRole[]): string {
+  const top = [...roles].sort(
+    (a, b) => ROLE_CONFIG[a].priority - ROLE_CONFIG[b].priority
+  )[0];
+  return top ? ROLE_CONFIG[top].label : "User";
+}
+
+type NameMetadata = {
+  full_name?: unknown;
+  name?: unknown;
+  given_name?: unknown;
+  family_name?: unknown;
+};
+
+const str = (v: unknown): string | undefined =>
+  typeof v === "string" && v.trim() ? v.trim() : undefined;
+
+function pickName(
+  resolvedName: string | undefined,
+  metadata: NameMetadata,
+  roles: UserRole[]
+): string {
+  const joined = [str(metadata.given_name), str(metadata.family_name)]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    str(resolvedName) ||
+    str(metadata.full_name) ||
+    str(metadata.name) ||
+    joined ||
+    roleFallbackName(roles)
+  );
+};
+
 
 export function mapSupabaseUser(
   supabaseUser: SupabaseUser,
@@ -20,15 +56,13 @@ export function mapSupabaseUser(
 ): User {
   
   const metadata = supabaseUser.user_metadata ?? {};
-  const joinedName = [metadata.given_name, metadata.family_name].filter(Boolean).join(" ");
-  const metadataName = metadata.full_name ?? metadata.name ?? (joinedName || undefined);
 
   return {
     id: supabaseUser.id,
     email: supabaseUser.email ?? metadata.email ?? "",
     roles: resolved.roles,
     activeRole,
-    name: resolved.name ?? metadataName,
+    name: pickName(resolved.name, metadata, resolved.roles),
     jobTitle: resolved.jobTitle,
     subscriberId: resolved.subscriberId,
     privacyLensUserId: resolved.privacyLensUserId,
@@ -46,12 +80,10 @@ export function isEmailLinkEvent(event: AuthChangeEvent): boolean {
 }
 
 export async function resolveUserRoles(authUserId: string): Promise<ResolvedRoles> {
-  
   const [staffRes, tenantRes] = await Promise.all([
     supabase.from("admins")
-      .select("name, email, role")
-      .eq("id", authUserId)
-      .maybeSingle(),
+      .select("role")
+      .eq("id", authUserId),               // no maybeSingle: expect 0..n rows
     supabase.from("subscribers")
       .select(`
         subscriber_id, first_name, middle_name, last_name, suffix, email,
@@ -64,24 +96,22 @@ export async function resolveUserRoles(authUserId: string): Promise<ResolvedRole
       .maybeSingle(),
   ]);
 
-  if (staffRes.error || tenantRes.error) {
-    throw new Error("Failed to resolve user roles");
-  }
+  if (staffRes.error) throw staffRes.error;
+  if (tenantRes.error) throw tenantRes.error;
 
-  const staff = staffRes.data;
   const sub = tenantRes.data;
   const pl = Array.isArray(sub?.privacy_lens_users)
     ? sub?.privacy_lens_users[0]
     : sub?.privacy_lens_users;
 
   const found = [
-    staff?.role,
+    ...(staffRes.data ?? []).map((r) => r.role),
     ...(pl?.privacy_lens_user_roles ?? []).map((r) => r.role),
   ].filter(isUserRole);
 
   return {
     roles: [...new Set(found)],
-    name: staff?.name ?? (sub ? getFullName(sub) : undefined) ?? undefined,
+    name: sub ? getFullName(sub) ?? undefined : undefined,
     jobTitle: pl?.job_title ?? undefined,
     subscriberId: sub?.subscriber_id,
     privacyLensUserId: pl?.user_id,

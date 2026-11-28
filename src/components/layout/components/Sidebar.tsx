@@ -7,6 +7,8 @@ import {
   Users,
   Rss,
   type LucideIcon,
+  PanelLeftOpen,
+  PanelLeftClose,
 } from "lucide-react";
 
 import { useAuth } from "@/features/auth";
@@ -27,6 +29,7 @@ export interface SidebarProps {
   items?: SidebarItem[];
   role?: UserRole;
   collapsed?: boolean;
+  onToggle?: () => void;
 }
 
 type NavDef = Omit<SidebarItem, "path"> & { to: string };
@@ -42,6 +45,13 @@ const ANALYST_NAV: NavDef[] = [
   { key: "settings", label: "Settings", icon: Settings, to: "settings" },
 ];
 
+const REVIEWER_NAV: NavDef[] = [
+  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "dashboard" },
+  { key: "pias-review-queue", label: "PIA Review Queue", icon: ClipboardList, to: "pias" },
+  { key: "activity-feed", label: "Recent Activity", icon: Rss, to: "activity" },
+  { key: "settings", label: "Settings", icon: Settings, to: "settings" },
+];
+
 const ADMIN_NAV: NavDef[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "dashboard" },
   { key: "user-management", label: "Users & Roles", icon: Users, to: "users-roles" },
@@ -53,7 +63,7 @@ const ADMIN_NAV: NavDef[] = [
 // Reviewer reuses the analyst pages today (same route children in App.tsx)
 const NAV_BY_ROLE: Record<UserRole, NavDef[]> = {
   admin: ADMIN_NAV,
-  reviewer: ANALYST_NAV,
+  reviewer: REVIEWER_NAV,
   analyst: ANALYST_NAV,
 };
 
@@ -66,7 +76,7 @@ function buildItems(role: UserRole): SidebarItem[] {
 // SIDEBAR
 //-----------------------------------------------------------
 
-export default function Sidebar({ items, collapsed = false }: SidebarProps) {
+export default function Sidebar({ items, collapsed = false, onToggle }: SidebarProps) {
 
   const { user } = useAuth();
   const role = user?.activeRole ?? null;
@@ -79,48 +89,78 @@ export default function Sidebar({ items, collapsed = false }: SidebarProps) {
         h-[calc(100vh-56px)] bg-bg
         border-r border-border
         py-4 px-3
-        overflow-y-auto shrink-0
+        shrink-0
+        flex flex-col overflow-hidden
+        transition-[width] duration-200 ease-out
         max-[960px]:w-17 max-[960px]:py-4 max-[960px]:px-2
         ${collapsed ? "w-17" : "w-58"}
       `}
     >
-      <ul className="list-none flex flex-col gap-1">
-        {resolvedItems.map(({ key, label, icon: Icon, path }) => (
-          <li key={key}>
-            <NavLink to={path} end>
-              {({ isActive }) => (
-                <div
-                  className={`
-                    group flex items-center gap-3 h-10
-                    px-3 rounded-md
-                    no-underline font-body text-sm font-medium
-                    transition
-                    max-[960px]:justify-center max-[960px]:px-0
-                    ${collapsed ? "justify-center px-0" : ""}
-                    ${
-                      isActive
-                        ? "bg-selected text-selected-text font-semibold"
-                        : "text-text-secondary hover:bg-surface-2 hover:text-text-primary"
-                    }
-                  `}
-                >
-                  <Icon
-                    size={18}
-                    strokeWidth={1.9}
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <ul className="list-none flex flex-col gap-1">
+          {resolvedItems.map(({ key, label, icon: Icon, path }) => (
+            <li key={key}>
+              <NavLink to={path} end>
+                {({ isActive }) => (
+                  <div
                     className={`
-                      shrink-0 transition
-                      ${isActive ? "text-accent in-data-[theme='light']:text-text-primary" : "text-text-muted group-hover:text-text-primary"}
+                      group flex items-center gap-3 h-10
+                      px-3 rounded-md
+                      no-underline font-body text-sm font-medium
+                      transition
+                      max-[960px]:justify-center max-[960px]:px-0
+                      ${collapsed ? "justify-center px-0" : ""}
+                      ${
+                        isActive
+                          ? "bg-selected text-selected-text font-semibold"
+                          : "text-text-secondary hover:bg-surface-2 hover:text-text-primary"
+                      }
                     `}
-                  />
-                  <span className={`max-[960px]:hidden ${collapsed ? "hidden" : ""}`}>
-                    {label}
-                  </span>
-                </div>
-              )}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
+                  >
+                    <Icon
+                      size={18}
+                      strokeWidth={1.9}
+                      className={`
+                        shrink-0 transition
+                        ${isActive ? "text-accent in-data-[theme='light']:text-text-primary" : "text-text-muted group-hover:text-text-primary"}
+                      `}
+                    />
+                    <span className={`max-[960px]:hidden ${collapsed ? "hidden" : ""}`}>
+                      {label}
+                    </span>
+                  </div>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {onToggle && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className={`
+            group flex items-center gap-3 h-10 px-3 rounded-md w-full
+            bg-transparent border-none cursor-pointer
+            font-body text-sm font-medium text-text-muted
+            hover:bg-surface-2 hover:text-text-primary
+            transition
+            max-[960px]:hidden
+            ${collapsed ? "justify-center px-0" : ""}
+          `}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={18} strokeWidth={1.9} className="shrink-0" />
+          ) : (
+            <PanelLeftClose size={18} strokeWidth={1.9} className="shrink-0" />
+          )}
+          {!collapsed && <span>Collapse</span>}
+        </button>
+      )}
     </nav>
   );
 }

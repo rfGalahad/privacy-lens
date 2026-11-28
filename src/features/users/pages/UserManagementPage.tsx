@@ -12,7 +12,7 @@ import type { DataTableColumn } from '@/components/ui/DataTable';
 import { UserDetailsContent } from '../components/contents/UserDetailsContent';
 import { PlanBadge, RoleBadges } from '../components/UserBadges';
 import { getRole, ROLE_OPTIONS } from '../constants/roles';
-import { PLAN_OPTIONS, getPlanRank } from '../constants/plans';
+import { PLAN_OPTIONS, getPlanRank } from '../../subscription/plans';
 import { useDeleteUsers } from '../hooks/useDeleteUsers';
 
 //-----------------------------------------------------------

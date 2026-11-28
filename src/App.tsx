@@ -51,6 +51,16 @@ const adminRoutes = (
   </>
 );
 
+const reviewerRoutes = (
+  <>
+    <Route path="dashboard" element={<AdminDashboardPage />} />
+    <Route path="pias-review-queue" element={<PIAListPage />} />
+    <Route path="pia" element={<PIAManagementPage />} />
+    <Route path="pia/:id" element={<SubmissionReviewPage />} />
+    <Route path="settings" element={<SettingsPage />} />
+  </>
+);
+
 const queryClient = new QueryClient();
 applyMotion(readMotion());
 
@@ -61,12 +71,12 @@ export default function App() {
         <AuthProvider>
           <ThemeProvider>
             <Routes>
-              {/* Public */}
+              {/* PUBLIC */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/setup-account" element={<SetupAccountPage />} />
               <Route path="/auth/error" element={<SubscribePage />} /> {/* still needs fixing */}
 
-              {/* Authenticated */}
+              {/* AUTHENTICATED */}
               <Route element={<RequireAuth />}>
                 <Route path="/subscribe" element={<SubscribePage />} />
 
@@ -78,7 +88,7 @@ export default function App() {
 
                 <Route element={<RequireRole role="reviewer" />}>
                   <Route path="/reviewer" element={<DashboardLayout />}>
-                    {analystRoutes}
+                    {reviewerRoutes}
                   </Route>
                 </Route>
 

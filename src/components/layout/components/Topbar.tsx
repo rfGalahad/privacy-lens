@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Bell, Sun, Moon, LogOut, Settings, User, Zap, Loader2, ArrowLeftRight } from "lucide-react";
+import { Bell, Sun, Moon, LogOut, Settings, User, Loader2, ArrowLeftRight } from "lucide-react";
 
 import BrandLogo from "@/components/common/BrandLogo";
-import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
+import TopbarPlan from "./TopbarPlan";
 
-import { getInitials } from "@/utils/string";
 import { useAuth } from "@/features/auth";
 
 import { useNotificationsMenu } from "../hooks/useNotificationsMenu";
@@ -25,20 +23,16 @@ const Topbar = () => {
 
   const { resolvedTheme, setTheme } = useTheme();
   const { user, logout, switchRole } = useAuth();
-  const navigate = useNavigate();
 
   const otherRoles = (user?.roles ?? [])
-  .filter((r) => r !== user?.activeRole)
-  .sort((a, b) => ROLE_CONFIG[a].priority - ROLE_CONFIG[b].priority);
+    .filter((r) => r !== user?.activeRole)
+    .sort((a, b) => ROLE_CONFIG[a].priority - ROLE_CONFIG[b].priority);
 
   const notifMenu = useNotificationsMenu(user?.id);
   const userMenu = useUserMenu();
   const { menuRef: notifMenuRef } = notifMenu;
   const { menuRef: userMenuRef } = userMenu;
 
-  const handlePiaQuickStart = () => {
-    navigate(`${ROLE_CONFIG.analyst.basePath}/pias/new`);
-  };
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -67,20 +61,13 @@ const Topbar = () => {
         <BrandLogo />
       </div>
 
-      <div className="flex items-center gap-3 min-w-30 justify-end">
-        {/* QUICK PIA BUTTON */}
-        {user?.activeRole === "analyst" && (
-          <Button
-            label="Quick-start PIA"
-            variant="outlined"
-            color="accent"
-            size="sm"
-            prefixIcon={Zap}
-            onClick={handlePiaQuickStart}
-            className="in-data-[theme=light]:border-border in-data-[theme=light]:hover:bg-surface-2"
-          />
+      <div className="flex items-center gap-2 min-w-30 justify-end">
+        {/* PLAN */}
+        {role && role !== "admin" && (
+          <TopbarPlan to={`${ROLE_CONFIG[role].basePath}/settings`} />
         )}
 
+        {/* THEME */}
         <IconButton
           icon={resolvedTheme === "dark" ? Sun : Moon}
           label="Toggle theme"
@@ -161,13 +148,10 @@ const Topbar = () => {
               flex items-center justify-center
               font-body text-xs font-medium text-text-secondary
               cursor-pointer transition
-              hover:bg-accent/25
-              in-data-[theme=light]:hover:bg-surface-2
+              hover:bg-surface-2
             "
           >
-            <span className="pointer-events-none">
-              {getInitials(user?.name)}
-            </span>
+            <User size={18} strokeWidth={1.9} className="pointer-events-none" aria-hidden="true" />
             <span
               className={`
                 absolute -bottom-px -right-px w-2.5 h-2.5
