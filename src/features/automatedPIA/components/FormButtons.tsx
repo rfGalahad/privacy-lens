@@ -1,4 +1,5 @@
 import Button from "@/components/ui/Button" 
+import { Loader2, Save } from "lucide-react"
 
 interface FormButtonsProps {
   onBack?: () => void
@@ -9,6 +10,10 @@ interface FormButtonsProps {
   nextDisabled?: boolean
   isLoading?: boolean
   hideBack?: boolean
+  onSaveDraft?: () => void
+  saveDraftLabel?: string   
+  isSavingDraft?: boolean
+  isSubmit?: boolean
 }
 
 export function FormButtons({
@@ -20,9 +25,24 @@ export function FormButtons({
   nextDisabled = false,
   isLoading = false,
   hideBack = false,
+  onSaveDraft,
+  saveDraftLabel = "Save Draft",
+  isSavingDraft = false,
 }: FormButtonsProps) {
+
   return (
     <div className="flex flex-col-reverse justify-end gap-3 border-t border-border bg-surface p-4 sm:flex-row sm:gap-4">
+      {onSaveDraft && (
+        <Button
+          label={saveDraftLabel}
+          variant="text"            
+          color="primary"
+          onClick={onSaveDraft}
+          prefixIcon={isSavingDraft ? Loader2: Save}
+          disabled={isSavingDraft || isLoading}
+          fullWidth
+        />
+      )}
       {!hideBack && (
         <Button
           label={backLabel}

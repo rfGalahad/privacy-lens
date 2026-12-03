@@ -1,10 +1,37 @@
 import type { PIAListRow, RiskLevel } from '@/lib/supabase/pia';
 import { RISK_LEVEL_ORDER } from '../automatedPIA/constants/riskLevel';
+import { daysSince } from '@/utils/date';
 
+//-----------------------------------------------------------
+// TYPES 
+//-----------------------------------------------------------
 
+export type ProjectItemKind = 'high_risk' | 'draft' | 'slow_review' | 'in_review' | 'other';
 
-const DAY_MS = 86_400_000;
+export interface ProjectItem {
+  pia: PIAListRow;
+  kind: ProjectItemKind;
+  needsAttention: boolean;
+  message?: string;
+}
+
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
+
 export const REVIEW_SLA_DAYS = 3;
+
+const PRIORITY: Record<ProjectItemKind, number> = {
+  high_risk: 0,
+  slow_review: 1,
+  draft: 2,
+  in_review: 3,
+  other: 4,
+};
+
+//-----------------------------------------------------------
+// HELPERS 
+//-----------------------------------------------------------
 
 /** Final level once reviewed, otherwise the higher of the computed and AI levels. */
 export const effectiveLevel = (pia: PIAListRow): RiskLevel | null => {
@@ -14,8 +41,6 @@ export const effectiveLevel = (pia: PIAListRow): RiskLevel | null => {
     ? pia.computedLevel
     : pia.aiLevel;
 };
-
-export const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / DAY_MS);
 
 export const getStatusCounts = (items: PIAListRow[]) => ({
   total: items.length,
@@ -33,26 +58,42 @@ export const getRiskCounts = (items: PIAListRow[]): Record<RiskLevel, number> =>
   return counts;
 };
 
-export type ProjectKind = 'draft' | 'high_risk' | 'slow_review';
-
-export interface ProjectItem {
-  pia: PIAListRow;
-  kind: ProjectKind;
-  message: string;
-}
-
-export const getProjectItems = (items: PIAListRow[]): ProjectItem[] => {
-  const result: ProjectItem[] = [];
-
-  for (const pia of items) {
-    if (pia.status === 'draft') {
-      result.push({ pia, kind: 'draft', message: 'Draft not submitted. Finish the form to get your assessment.' });
-    } else if (pia.status === 'review_completed' && (pia.finalLevel === 'high' || pia.finalLevel === 'critical')) {
-      result.push({ pia, kind: 'high_risk', message: `Final risk is ${pia.finalLevel}. Review the recommendations and plan your actions.` });
-    } else if (pia.status === 'pending_review' && daysSince(pia.updatedAt) > REVIEW_SLA_DAYS) {
-      result.push({ pia, kind: 'slow_review', message: `Waiting ${daysSince(pia.updatedAt)} days, longer than the usual 1 to ${REVIEW_SLA_DAYS}.` });
-    }
+const toProjectItem = (pia: PIAListRow): ProjectItem => {
+  if (pia.status === 'review_completed' && (pia.finalLevel === 'high' || pia.finalLevel === 'critical')) {
+    return {
+      pia,
+      kind: 'high_risk',
+      needsAttention: true,
+      message: `Final risk is ${pia.finalLevel}. Review the recommendations and plan your actions.`,
+    };
   }
 
-  return result;
+  if (pia.status === 'pending_review') {
+    const days = daysSince(pia.updatedAt);
+    if (days > REVIEW_SLA_DAYS) {
+      return {
+        pia,
+        kind: 'slow_review',
+        needsAttention: true,
+        message: `Waiting ${days} days, longer than the usual 1 to ${REVIEW_SLA_DAYS}.`,
+      };
+    }
+    return { pia, kind: 'in_review', needsAttention: false, message: 'Waiting for reviewer.' };
+  }
+
+  if (pia.status === 'draft') {
+    return {
+      pia,
+      kind: 'draft',
+      needsAttention: true,
+      message: 'Draft not submitted. Finish the form to get your assessment.',
+    };
+  }
+
+  return { pia, kind: 'other', needsAttention: false };
 };
+
+export const getProjectItems = (items: PIAListRow[]): ProjectItem[] =>
+  items
+    .map(toProjectItem)
+    .sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind]);

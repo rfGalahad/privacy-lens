@@ -1,16 +1,24 @@
 import { supabase } from "./client";
 
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
+
 export type SubscriptionPlan = "basic" | "professional" | "enterprise";
 export type SubscriptionStatus = "active" | "expired" | "cancelled" | "pending";
 
 export interface Subscription {
   subscriptionId: string;
-  plan: SubscriptionPlan | null;   // null = plan name we don't recognise
-  planName: string;                // raw name, for display
+  plan: SubscriptionPlan | null;   
+  planName: string;                
   status: SubscriptionStatus;
   expiresAt: string | null;
   features: string[];
 }
+
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
 
 export const SERVICE_NAME = "privacy_lens";
 
@@ -19,6 +27,10 @@ export const PLAN_FEATURES: Record<SubscriptionPlan, string[]> = {
   professional: ["pia.create", "pia.list", "reports", "risk-register"],
   enterprise:   ["pia.create", "pia.list", "reports", "risk-register", "vendors", "integrations"],
 };
+
+//-----------------------------------------------------------
+// HELPERS
+//-----------------------------------------------------------
 
 export function toPlanKey(planName: string): SubscriptionPlan | null {
   const key = planName.trim().toLowerCase();
@@ -36,6 +48,10 @@ function deriveStatus(row: {
   if (row.cancelled_at) return "cancelled";
   return "active";
 }
+
+//-----------------------------------------------------------
+// FUNCTIONS
+//-----------------------------------------------------------
 
 export async function fetchSubscription(subscriberId: string): Promise<Subscription | null> {
   const { data, error } = await supabase
@@ -67,4 +83,18 @@ export async function fetchSubscription(subscriberId: string): Promise<Subscript
     expiresAt: data.expires_at,
     features: planKey ? PLAN_FEATURES[planKey] : [],
   };
+}
+
+export async function cancelSubscription(subscriptionId: string): Promise<void> {
+  const { error } = await supabase.rpc("cancel_subscription", {
+    p_subscription_id: subscriptionId,
+  });
+  if (error) throw error;
+}
+
+export async function resumeSubscription(subscriptionId: string): Promise<void> {
+  const { error } = await supabase.rpc("resume_subscription", {
+    p_subscription_id: subscriptionId,
+  });
+  if (error) throw error;
 }

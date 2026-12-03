@@ -10,17 +10,8 @@ import {
   dataFlowStorageFieldNames,
 } from '../../schema/dataFlowStorageSchema'
 import SectionHeader from './SectionHeader'
+import type { PIAStepProps } from './types'
 
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type DataFlowStorageProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
 
 //-----------------------------------------------------------
 // COMPONENTS
@@ -28,8 +19,16 @@ type DataFlowStorageProps = {
 
 export const DataFlowStorage = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as DataFlowStorageProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps, 
+    onSaveDraft, 
+    isSavingDraft 
+  }) => {
 
     const handleNextClick = async () => {
       await form.validateAllFields('submit')
@@ -52,6 +51,7 @@ export const DataFlowStorage = withForm({
           step={{ current: currentStep, total: totalSteps }}
         />
 
+        {/* FORM */}
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
             name="collectionMethod"
@@ -130,10 +130,13 @@ export const DataFlowStorage = withForm({
           </form.Subscribe>
         </div>
 
+        {/* FORM BUTTONS */}
         <FormButtons
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

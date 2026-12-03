@@ -1,4 +1,7 @@
 export { ActivityLogPage } from './pages/ActivityLogPage';
-export { RecentActivityPage } from './pages/RecentActivityPage';
+export { MyActivityPage } from './pages/MyActivityPage';
 
-export { RecentActivity } from './components/RecentActivity';
+export { RecentActivityWidget } from './components/RecentActivityWidget';
+
+export { useActivityLog } from './hooks/useActivityLog';
+export { useRecentActivity } from './hooks/useRecentActivity';

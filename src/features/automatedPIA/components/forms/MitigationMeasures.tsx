@@ -9,17 +9,8 @@ import {
   mitigationMeasuresFieldNames,
 } from '../../schema/mitigationMeasuresSchema'
 import SectionHeader from './SectionHeader'
+import type { PIAStepProps } from './types'
 
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type MitigationMeasuresProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
 
 //-----------------------------------------------------------
 // COMPONENT
@@ -27,8 +18,16 @@ type MitigationMeasuresProps = {
 
 export const MitigationMeasures = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as MitigationMeasuresProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps, 
+    onSaveDraft, 
+    isSavingDraft 
+  }) => {
 
     const handleNextClick = async () => {
       await form.validateAllFields('submit')
@@ -51,6 +50,7 @@ export const MitigationMeasures = withForm({
           step={{ current: currentStep, total: totalSteps }}
         />
 
+        {/* FORM */}
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
             name="existingControls"
@@ -100,10 +100,13 @@ export const MitigationMeasures = withForm({
           </form.Subscribe>
         </div>
 
+        {/* FORM BUTTONS */}
         <FormButtons
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

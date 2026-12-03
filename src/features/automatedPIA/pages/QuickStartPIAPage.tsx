@@ -36,6 +36,9 @@ import {
 } from '../components/forms';
 import { useSubmitPia } from '../hooks/useSubmitPia';
 import { PIAResultView } from '../components/results';
+import { PIAAnalyzingView } from '../components/results/PIAAnalyzingView';
+import Alert from '@/components/feedback/Alert';
+import { useSaveDraft } from '../hooks/useSaveDraft';
 
 
 //-----------------------------------------------------------
@@ -78,10 +81,10 @@ export const QuickStartPIAPage = () => {
   const {
     mutate,
     data,
-    isPending
-  } = useSubmitPia({
-    onSaved: (id) => { piaIdRef.current = id; },
-  });
+    isPending,
+    isError
+  } = useSubmitPia({ onSaved: (id) => { piaIdRef.current = id; } });
+  
   const analysis = data?.analysis;
 
   const form = useAppForm({
@@ -93,14 +96,28 @@ export const QuickStartPIAPage = () => {
     },
   });
 
+  const saveDraftMutation = useSaveDraft({ onSaved: (id) => { piaIdRef.current = id; } });
+
+
   const stepProps = {
     form,
     handleBack,
     handleNext,
     currentStep: page,
     totalSteps: PIA_FORM_STEPS.length,
-    isSubmitting: isPending,
+    isSubmitting: false,
+    onSaveDraft: () =>
+      saveDraftMutation.mutate({ values: form.state.values, id: piaIdRef.current }),
+    isSavingDraft: saveDraftMutation.isPending || isPending,
   };
+
+  if (isPending) {
+  return (
+    <div className="mx-auto flex flex-col gap-6 pt-6">
+      <PIAAnalyzingView />
+    </div>
+  );
+}
 
   if (analysis) {
     return (
@@ -112,6 +129,13 @@ export const QuickStartPIAPage = () => {
 
   return (
     <div className="mx-auto flex flex-col gap-6 pt-6">
+
+      {isError && (
+        <Alert variant="error" title="Analysis failed">
+          Your draft was saved. Please try submitting again.
+        </Alert>
+      )}
+
       <FormStepper
         steps={PIA_FORM_STEPS}
         activeStep={activeStep}

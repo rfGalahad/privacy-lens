@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Eye, FilePenLine } from 'lucide-react';
+import { Eye, FilePenLine, UserPlus } from 'lucide-react';
 
 import { 
   Badge, 
@@ -14,11 +14,34 @@ import { useRolePath } from '@/features/auth/hooks/useRolePath';
 
 import { RiskSummary } from './RiskSummary';
 import { getPIAStatus } from '../../constants/piaStatus';
+import { useAuth } from '@/features/auth';
+import type { UserRole } from '@/features/auth/roles';
 
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
 
-type RolePath = (path: string) => string;
+type PIAListTableProps = {
+  items: PIAListRow[];
+  onAssign?: (pia: PIAListRow) => void;
+  isPending?: boolean;
+  isError?: boolean;
+  error?: unknown;
+  onRetry?: () => void;
+  emptyMessage?: string;
+};
 
-const buildColumns = (rolePath: RolePath): DataTableColumn<PIAListRow>[] => [
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
+
+const ASSIGNABLE = ['pending_review', 'in_review'];
+
+const buildColumns = (
+  detailTo: (id: string) => string,
+  role: UserRole| null | undefined,
+  onAssign?: (pia: PIAListRow) => void
+): DataTableColumn<PIAListRow>[] => [
   {
     key: 'project',
     header: 'Project',
@@ -50,6 +73,14 @@ const buildColumns = (rolePath: RolePath): DataTableColumn<PIAListRow>[] => [
     header: 'Risk',
     cell: (pia) => <RiskSummary pia={pia} layout="inline" />,
   },
+  ...(onAssign
+    ? [{
+        key: 'reviewer',
+        header: 'Reviewer',
+        sortValue: (pia: PIAListRow) => pia.reviewer ?? '',
+        cell: (pia: PIAListRow) => pia.reviewer ?? 'Unassigned',
+      }]
+    : []),
   {
     key: 'updated',
     header: 'Updated',
@@ -60,24 +91,59 @@ const buildColumns = (rolePath: RolePath): DataTableColumn<PIAListRow>[] => [
     key: 'actions',
     header: '',
     className: 'text-right',
-    cell: (pia) => (
-      <IconButton
-        size="sm"
-        icon={pia.status === 'draft' ? FilePenLine : Eye}
-        label={pia.status === 'draft' ? 'Continue draft' : 'View'}
-        to={rolePath(`pias/${pia.id}`)}
-      />
-    ),
+    cell: (pia) => {
+      const isDraft = role === 'analyst' && pia.status === 'draft';
+      return (
+        <div className="flex items-center justify-end gap-1">
+          {onAssign && ASSIGNABLE.includes(pia.status) && (
+            <IconButton
+              size="sm"
+              icon={UserPlus}
+              label={pia.reviewer ? 'Reassign reviewer' : 'Assign reviewer'}
+              onClick={() => onAssign(pia)}
+            />
+          )}
+          <IconButton
+            size="sm"
+            icon={isDraft ? FilePenLine : Eye}
+            label={isDraft ? 'Continue draft' : 'Review'}
+            to={detailTo(pia.id)}
+          />
+        </div>
+      );
+    },
   },
 ];
 
 const STAGGER_MS = 40;
 const MAX_STAGGERED = 8;
 
-export const PIAListTable = ({ items }: { items: PIAListRow[] }) => {
+const detailPath = (role: string | null | undefined, id: string) =>
+  role === 'analyst' ? `pias/${id}` : `pia/${id}`;
+
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
+
+export const PIAListTable = ({
+  items,
+  onAssign,
+  isPending,
+  isError,
+  error,
+  onRetry,
+  emptyMessage = 'No PIAs found.',
+}: PIAListTableProps) => {
 
   const rolePath = useRolePath();
-  const columns = useMemo(() => buildColumns(rolePath), [rolePath]);
+  const { user } = useAuth();
+  const role = user?.activeRole;
+
+  const columns = useMemo(
+    () => buildColumns((id) => rolePath(detailPath(role, id)), role, onAssign),
+    [rolePath, role, onAssign]
+  );
+
 
   return (
     <DataTable
@@ -89,8 +155,12 @@ export const PIAListTable = ({ items }: { items: PIAListRow[] }) => {
         className: 'enter-row-fade',
         style: { '--enter-delay': `${Math.min(index, MAX_STAGGERED) * STAGGER_MS}ms` } as CSSProperties,
       })}
-      emptyMessage="No PIAs match your filters."
+      emptyMessage={emptyMessage}
       itemLabel="PIA Projects"
+      isPending={isPending}
+      isError={isError}
+      error={error}
+      onRetry={onRetry}
     />
   );
 };

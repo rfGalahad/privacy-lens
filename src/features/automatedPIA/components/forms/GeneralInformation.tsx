@@ -9,18 +9,8 @@ import {
   generalInformationFieldNames,
 } from '../../schema/generalInformationSchema'
 import SectionHeader from './SectionHeader'
+import type { PIAStepProps } from './types'
 
-
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type GeneralInformationProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
 
 //-----------------------------------------------------------
 // GENERAL INFORMATION STEP
@@ -28,12 +18,19 @@ type GeneralInformationProps = {
 
 export const GeneralInformation = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as GeneralInformationProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps, 
+    onSaveDraft, 
+    isSavingDraft 
+  }) => {
 
     const handleNextClick = async () => {
-      // Only fields mounted on this step get validated here,
-      // so this naturally scopes to Step 1's fields.
+
       await form.validateAllFields('submit')
 
       const hasStepErrors = generalInformationFieldNames.some(
@@ -172,6 +169,8 @@ export const GeneralInformation = withForm({
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

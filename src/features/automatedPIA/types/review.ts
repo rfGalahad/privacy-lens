@@ -38,7 +38,7 @@ export interface ReviewActions {
 export type ReviewListProps<T> = {
   items: ReviewItem<T>[];
   mode: ResultMode;
-  actions: ReviewActions;
+  actions?: ReviewActions;
 };
 
 /** Copies the AI output into a draft where every item is pending. */

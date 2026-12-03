@@ -5,13 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui';
 import { useListFilters } from '@/hooks/useListFilters';
+import { useAuth } from '@/features/auth';
+import { ROLE_CONFIG } from '@/features/auth/roles';
+import { listPIAs, type PIAListRow } from '@/lib/supabase/pia';
 
 import { PIAListTable } from '../components/list/PIAListTable';
 import { PIAGrid } from '../components/list/PIAGrid';
-import { listPIAs, type PIAListRow } from '@/lib/supabase/pia';
 import { PIA_STATUS_STYLES } from '../constants/piaStatus';
-import { useAuth } from '@/features/auth';
-import { ROLE_CONFIG } from '@/features/auth/roles';
 
 
 //-----------------------------------------------------------
@@ -36,12 +36,8 @@ const STATUS_OPTIONS = Object.entries(PIA_STATUS_STYLES).map(([value, { label }]
 
 const DEFAULTS = { search: '', status: '' };
 const VIEW_KEY = 'pia-list-view';
-
-// Stable reference so useListFilters doesn't see a "new" array on every render while loading
 const NO_ITEMS: PIA[] = [];
-
 const match = { status: (p: PIA, v: string) => p.status === v };
-
 const searchBy = (p: PIA) => `${p.projectName} ${p.department}`;
 const sortBy = (a: PIA, b: PIA) => b.updatedAt.localeCompare(a.updatedAt);
 
@@ -57,7 +53,7 @@ const readSavedView = (): ViewMode => {
 // PAGE
 //-----------------------------------------------------------
 
-export const PIAListPage = () => {
+export const MyPIAsPage = () => {
 
   const navigate = useNavigate();
   const [view, setView] = useState<ViewMode>(readSavedView);
@@ -65,7 +61,7 @@ export const PIAListPage = () => {
   const { user } = useAuth();
   const basePath = user?.activeRole ? ROLE_CONFIG[user.activeRole].basePath : null;
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['pia-list', user?.id],
     queryFn: () => listPIAs({ ownerId: user!.id }),
     enabled: !!user?.id,
@@ -143,7 +139,16 @@ export const PIAListPage = () => {
         </div>
       </div>
 
-      {isLoading ? (
+      {view === 'list' ? (
+        <PIAListTable
+          items={items}
+          isPending={isLoading}
+          isError={isError}
+          error={error}
+          onRetry={() => refetch()}
+          emptyMessage={isDirty ? 'No PIAs match your filters.' : 'No PIAs yet.'}
+        />
+      ) : isLoading ? (
         <div className="rounded-md border border-border bg-surface p-8 text-center text-sm text-text-secondary">
           Loading PIAs…
         </div>
@@ -159,10 +164,8 @@ export const PIAListPage = () => {
             <Button size="sm" variant="outlined" label="Clear filters" onClick={reset} className="mt-3" />
           )}
         </div>
-      ) : view === 'grid' ? (
-        <PIAGrid items={items} />
       ) : (
-        <PIAListTable items={items} />
+        <PIAGrid items={items} />
       )}
     </div>
   );

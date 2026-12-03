@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import { useStore } from '@tanstack/react-form';
 
 import { useAppForm } from '@/lib/form';
-import { ACTIVITY_EVENT_STYLE } from '../activityEvent';
-import { MOCK_ACTIVITY, type ActivityType } from '@/lib/supabase/activityLog';
+import { ACTIVITY_EVENT_STYLE, getActivityEvent } from '../activityEvent';
+import type { ActivityType } from '@/lib/supabase/activityLog';
+import { useActivityLog } from '../hooks/useActivityLog';
 import { ActivityLogTable } from '../components/ActivityLogTable';
 
 
@@ -13,24 +14,25 @@ const STATUS_OPTIONS = Object.entries(ACTIVITY_EVENT_STYLE).map(([value, { label
 }));
 
 export const ActivityLogPage = () => {
+  const { data: activity = [], isLoading, isError, refetch } = useActivityLog();
 
-  // ComboBox and TextField read from a TanStack form field context,
-  // so the filters live in a small form. '' for status means "all".
   const form = useAppForm({
     defaultValues: { search: '', status: '' },
   });
   const { search, status } = useStore(form.store, (s) => s.values);
 
+  // Already sorted newest-first by the query.
   const items = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return MOCK_ACTIVITY
+    return activity
       .filter((event) => !status || event.type === (status as ActivityType))
-      .filter(
-        (event) =>
-          !query || `${event.targetLabel} ${event.action}`.toLowerCase().includes(query),
-      )
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }, [search, status]);
+      .filter((event) => {
+        if (!query) return true;
+        const haystack =
+          `${event.targetLabel} ${getActivityEvent(event.type).label} ${event.description}`.toLowerCase();
+        return haystack.includes(query);
+      });
+  }, [activity, search, status]);
 
   return (
     <div className="mx-auto flex flex-col gap-6 pt-6">
@@ -66,7 +68,18 @@ export const ActivityLogPage = () => {
         </div>
       </div>
 
-      <ActivityLogTable items={items} />
+      {isLoading ? (
+        <p className="text-sm text-text-secondary">Loading activity…</p>
+      ) : isError ? (
+        <p className="text-sm text-text-secondary">
+          Couldn't load the activity log.{' '}
+          <button type="button" onClick={() => refetch()} className="text-accent hover:underline">
+            Try again
+          </button>
+        </p>
+      ) : (
+        <ActivityLogTable items={items} />
+      )}
     </div>
   );
 };

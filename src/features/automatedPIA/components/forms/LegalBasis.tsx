@@ -9,17 +9,7 @@ import {
   legalBasisFieldNames,
 } from '../../schema/legalBasisSchema'
 import SectionHeader from './SectionHeader'
-
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type LegalBasisProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
+import type { PIAStepProps } from './types'
 
 //-----------------------------------------------------------
 // COMPONENTS
@@ -27,8 +17,16 @@ type LegalBasisProps = {
 
 export const LegalBasis = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as LegalBasisProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps,
+    onSaveDraft, 
+    isSavingDraft 
+  }) => {
 
     const handleNextClick = async () => {
       await form.validateAllFields('submit')
@@ -51,6 +49,7 @@ export const LegalBasis = withForm({
           step={{ current: currentStep, total: totalSteps }}
         />
 
+        {/* FORM */}
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
             name="legalBasis"
@@ -83,10 +82,13 @@ export const LegalBasis = withForm({
           </form.Subscribe>
         </div>
 
+        {/* FORM BUTTONS */}
         <FormButtons
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

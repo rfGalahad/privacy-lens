@@ -143,7 +143,7 @@ export const RecommendationList = ({
                   </dl>
                 </ItemContent>
 
-                {isReview && (
+                {isReview && actions && (
                   <ItemActions className="flex justify-end gap-1.5 sm:shrink-0">
                     {isRejected ? (
                       <Button
@@ -186,7 +186,7 @@ export const RecommendationList = ({
         </ItemGroup>
       )}
 
-      {isReview && (
+      {isReview && actions && (
         <div className={cn(sorted.length > 0 && 'mt-4 border-t border-border pt-4')}>
           <AddItem
             label="Add recommendation"

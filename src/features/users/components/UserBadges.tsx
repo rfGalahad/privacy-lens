@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui';
 import type { PrivacyLensUserRow } from '@/lib/supabase/users';
-import { getPlan } from '../../subscription/plans';
+import { getPlan } from '../../subscription/constants/plans';
 import { getRole } from '../constants/roles';
 
 

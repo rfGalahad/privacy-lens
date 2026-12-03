@@ -31,7 +31,10 @@ export interface PIAListRow {
   finalLevel: RiskLevel | null;
 
   submittedBy: string;
+  ownerId: string; 
+
   reviewer: string | null;
+  reviewerId: string | null;
 
   submittedAt: string | null;
   updatedAt: string;
@@ -115,6 +118,7 @@ interface PiaListDbRow {
   status: DbStatus;
   project_name: string | null;
   department: string | null;
+  user_id: string;
   owner_email: string | null;
   latest_score: number | null;
   latest_level: RiskLevel | null;
@@ -124,6 +128,8 @@ interface PiaListDbRow {
   finalized_at: string | null;
   updated_at: string;
   pia_reviews: { reviewer_name: string | null }[] | null;
+  reviewer_id: string | null;
+  reviewer_name: string | null;
 }
 
 interface AssessmentDbRow {
@@ -141,9 +147,21 @@ interface ReviewDbRow {
 }
 
 const LIST_COLUMNS = `
-  id, status, project_name, department, owner_email,
-  latest_score, latest_level, latest_ai_level, final_level,
-  submitted_at, finalized_at, updated_at,
+  id, 
+  status, 
+  project_name, 
+  department, 
+  user_id,
+  owner_email,
+  latest_score, 
+  latest_level, 
+  latest_ai_level, 
+  final_level,
+  submitted_at, 
+  finalized_at, 
+  updated_at,
+  reviewer_id, 
+  reviewer_name,
   pia_reviews ( reviewer_name )
 `;
 
@@ -157,7 +175,9 @@ const toListRow = (r: PiaListDbRow): PIAListRow => ({
   aiLevel: r.latest_ai_level,
   finalLevel: r.final_level,
   submittedBy: r.owner_email ?? '',
-  reviewer: r.pia_reviews?.[0]?.reviewer_name ?? null,
+  ownerId: r.user_id,
+  reviewerId: r.reviewer_id,
+  reviewer: r.reviewer_name ?? r.pia_reviews?.[0]?.reviewer_name ?? null,
   submittedAt: r.submitted_at,
   updatedAt: r.updated_at,
   completedAt: r.finalized_at,
@@ -189,6 +209,26 @@ export async function listPIAs(opts: { ownerId?: string } = {}): Promise<PIAList
   const { data, error } = await query;
   if (error) throw error;
   return (data as unknown as PiaListDbRow[]).map(toListRow);
+}
+
+const REVIEWABLE: DbStatus[] = ['analyzed', 'in_review'];
+
+/** Admin: every PIA awaiting review. Reviewer: only the ones assigned to them. */
+export async function listReviewQueue(
+  opts: { reviewerId?: string } = {}
+): Promise<SubmittedPIA[]> {
+  let query = supabase
+    .from('pia')
+    .select(LIST_COLUMNS)
+    .in('status', REVIEWABLE)
+    .not('submitted_at', 'is', null)
+    .order('submitted_at', { ascending: true });
+
+  if (opts.reviewerId) query = query.eq('reviewer_id', opts.reviewerId);
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data as unknown as PiaListDbRow[]).map(toListRow).filter(isSubmitted);
 }
 
 export async function getPIA(id: string): Promise<PIADetail | null> {
@@ -351,50 +391,54 @@ export async function finalizeReview(id: string) {
   if (error) throw error;
 }
 
-//-----------------------------------------------------------
-// TEMPORARY: keep until you log AI usage somewhere
-//-----------------------------------------------------------
+export async function completeReview(args: {
+  assessmentId: string;
+  piaId: string;
+  reviewId: string | null;
+  review: ReviewedResult;
+  finalLevel: RiskLevel;
+  levelJustification: string;
+}) {
+  const id = args.reviewId ?? (await startReview(args.assessmentId, args.piaId, args.review));
 
-export interface UserAIUsage {
-  usedToday: number;
-  usedThisMonth: number;
-  dailyLimit: number;
-  monthlyLimit: number;
-}
+  const { data, error } = await supabase
+    .from('pia_reviews')
+    .update({
+      reviewed_result: args.review,
+      final_level: args.finalLevel,
+      level_justification: args.levelJustification,
+      status: 'finalized',
+    })
+    .eq('id', id)
+    .select('id');          // needed to detect a silent RLS block
 
-// Keep these in sync with the limits enforced in the analyze-pia edge function.
-const DAILY_LIMIT = 5;
-const MONTHLY_LIMIT = 50;
-
-export async function getMyAIUsage(): Promise<UserAIUsage> {
-  const now = new Date();
-  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-
-  const count = async (since: string) => {
-    const { count, error } = await supabase
-      .from('pia_assessments')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', since);
-    if (error) throw error;
-    return count ?? 0;
-  };
-
-  const [usedToday, usedThisMonth] = await Promise.all([count(startOfDay), count(startOfMonth)]);
-  return { usedToday, usedThisMonth, dailyLimit: DAILY_LIMIT, monthlyLimit: MONTHLY_LIMIT };
-}
-
-export async function getAIUsage() {
-  const { data, error } = await supabase.from('ai_usage_summary').select('*').single();
   if (error) throw error;
-  return {
-    callsToday: Number(data.calls_today),
-    callsThisMonth: Number(data.calls_this_month),
-    failedThisMonth: Number(data.failed_this_month),
-    tokensInThisMonth: Number(data.tokens_in_this_month),
-    tokensOutThisMonth: Number(data.tokens_out_this_month),
-    aiEnabled: true, // still static; move to a settings table if you want a kill switch
-  };
+  if (!data?.length) throw new Error('Review was not saved (not assigned, or already finalized).');
+  return id;
 }
 
-export type AIUsage = Awaited<ReturnType<typeof getAIUsage>>;
+//-----------------------------------------------------------
+// ASSIGNMENT (admin)
+//-----------------------------------------------------------
+
+export interface ReviewerOption {
+  id: string;
+  name: string;
+}
+
+/** Admin only: list_reviewers() raises 'not authorized' for anyone else. */
+export async function listReviewers(): Promise<ReviewerOption[]> {
+  const { data, error } = await supabase.rpc('list_reviewers');
+  if (error) throw error;
+  return (data ?? []) as ReviewerOption[];
+}
+
+/** Admin only. Works while the PIA is 'analyzed' or 'in_review'. */
+export async function assignPIAReviewer(piaId: string, reviewerId: string) {
+  const { error } = await supabase.rpc('assign_pia_reviewer', {
+    p_pia_id: piaId,
+    p_reviewer_id: reviewerId,
+  });
+  if (error) throw error;
+}
+

@@ -63,7 +63,7 @@ const Topbar = () => {
 
       <div className="flex items-center gap-2 min-w-30 justify-end">
         {/* PLAN */}
-        {role && role !== "admin" && (
+        {role && role === "analyst" && (
           <TopbarPlan to={`${ROLE_CONFIG[role].basePath}/settings`} />
         )}
 

@@ -39,25 +39,26 @@ type NavDef = Omit<SidebarItem, "path"> & { to: string };
 //-----------------------------------------------------------
 
 const ANALYST_NAV: NavDef[] = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "dashboard" },
-  { key: "my-pias", label: "My PIAs", icon: ClipboardList, to: "pias" },
-  { key: "activity-feed", label: "Recent Activity", icon: Rss, to: "activity" },
-  { key: "settings", label: "Settings", icon: Settings, to: "settings" },
+  { key: "dashboard",     label: "Dashboard",       icon: LayoutDashboard, to: "dashboard"   },
+  { key: "my-pias",       label: "My PIAs",         icon: ClipboardList,   to: "my-pias"     },
+  { key: "my-activity",   label: "My Activity",     icon: Rss,             to: "my-activity" },
+  { key: "settings",      label: "Settings",        icon: Settings,        to: "settings"    },
 ];
 
 const REVIEWER_NAV: NavDef[] = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "dashboard" },
-  { key: "pias-review-queue", label: "PIA Review Queue", icon: ClipboardList, to: "pias" },
-  { key: "activity-feed", label: "Recent Activity", icon: Rss, to: "activity" },
-  { key: "settings", label: "Settings", icon: Settings, to: "settings" },
+  { key: "dashboard",    label: "Dashboard",     icon: LayoutDashboard, to: "dashboard"    },
+  { key: "review-queue", label: "Review Queue",  icon: ClipboardList,   to: "review-queue" },
+  { key: "my-activity",  label: "My Activity",   icon: Rss,             to: "my-activity"  },
+  { key: "settings",     label: "Settings",      icon: Settings,        to: "settings"     },
 ];
 
 const ADMIN_NAV: NavDef[] = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, to: "dashboard" },
-  { key: "user-management", label: "Users & Roles", icon: Users, to: "users-roles" },
-  { key: "pia", label: "PIA Management", icon: ClipboardList, to: "pia" },
-  { key: "activity-log", label: "Activity Log", icon: ScrollText, to: "activity-log" },
-  { key: "settings", label: "Settings", icon: Settings, to: "settings" },
+  { key: "dashboard",       label: "Dashboard",        icon: LayoutDashboard, to: "dashboard"      },
+  { key: "user-management", label: "Users & Roles",    icon: Users,           to: "users-roles"    },
+  { key: "review-queue",    label: "Review Queue",     icon: ClipboardList,   to: "review-queue"   },
+  { key: "pia-management",  label: "PIA Management",   icon: ClipboardList,   to: "pia-management" },
+  { key: "activity-log",    label: "Activity Log",     icon: ScrollText,      to: "activity-log"   },
+  { key: "settings",        label: "Settings",         icon: Settings,        to: "settings"       },
 ];
 
 // Reviewer reuses the analyst pages today (same route children in App.tsx)

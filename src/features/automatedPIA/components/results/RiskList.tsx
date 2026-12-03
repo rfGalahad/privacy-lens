@@ -80,6 +80,7 @@ export const RiskList = ({
 }: ReviewListProps<ReviewRisk>) => {
 
   const isReview = mode === 'review';
+  const decide = actions?.decide;
 
   const sorted = useMemo(() => {
     const shown = isReview ? items : items.filter((i) => i.decision !== 'rejected');
@@ -165,43 +166,43 @@ export const RiskList = ({
                     <MetaField label="Impact" value={risk.impact} capitalize muted={isRejected} />
                   </dl>
 
-                  {isReview && (
-                    <ItemActions className="ml-auto gap-1.5">
-                      {isRejected ? (
+                {isReview && actions && (
+                  <ItemActions className="ml-auto gap-1.5">
+                    {isRejected ? (
+                      <Button
+                        variant="text"
+                        size="sm"
+                        label="Restore"
+                        prefixIcon={RotateCw}
+                        aria-label={`Restore risk: ${risk.risk}`}
+                        onClick={() => actions.decide(risk.id, 'pending')}
+                      />
+                    ) : (
+                      <>
                         <Button
                           variant="text"
                           size="sm"
-                          label="Restore"
-                          prefixIcon={RotateCw}
-                          aria-label={`Restore risk: ${risk.risk}`}
-                          onClick={() => actions.decide(risk.id, 'pending')}
+                          label="Reject"
+                          prefixIcon={X}
+                          aria-label={`Reject risk: ${risk.risk}`}
+                          onClick={() => actions.decide(risk.id, 'rejected')}
                         />
-                      ) : (
-                        <>
-                          <Button
-                            variant="text"
-                            size="sm"
-                            label="Reject"
-                            prefixIcon={X}
-                            aria-label={`Reject risk: ${risk.risk}`}
-                            onClick={() => actions.decide(risk.id, 'rejected')}
-                          />
-                          <Button
-                            variant={isAccepted ? 'filled' : 'outlined'}
-                            size="sm"
-                            color="accent"
-                            label={isAccepted ? 'Accepted' : 'Accept'}
-                            prefixIcon={Check}
-                            aria-pressed={isAccepted}
-                            aria-label={`Accept risk: ${risk.risk}`}
-                            onClick={() =>
-                              actions.decide(risk.id, isAccepted ? 'pending' : 'accepted')
-                            }
-                          />
-                        </>
-                      )}
-                    </ItemActions>
-                  )}
+                        <Button
+                          variant={isAccepted ? 'filled' : 'outlined'}
+                          size="sm"
+                          color="accent"
+                          label={isAccepted ? 'Accepted' : 'Accept'}
+                          prefixIcon={Check}
+                          aria-pressed={isAccepted}
+                          aria-label={`Accept risk: ${risk.risk}`}
+                          onClick={() =>
+                            actions.decide(risk.id, isAccepted ? 'pending' : 'accepted')
+                          }
+                        />
+                      </>
+                    )}
+                  </ItemActions>
+                )}
                 </ItemFooter>
               </Item>
             );
@@ -209,7 +210,7 @@ export const RiskList = ({
         </ItemGroup>
       )}
 
-      {isReview && (
+      {isReview && decide && (
         <div className={cn(sorted.length > 0 && 'mt-4 pt-4 border-t border-border')}>
           <AddItem label="Add risk" fields={RISK_FIELDS} onAdd={actions.add} />
         </div>

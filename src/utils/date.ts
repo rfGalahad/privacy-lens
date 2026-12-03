@@ -1,3 +1,10 @@
+export const DAY_MS = 86_400_000;
+
+export const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / DAY_MS);
+
+export const daysBetween = (fromIso: string, to = Date.now()) =>
+  Math.floor((to - new Date(fromIso).getTime()) / DAY_MS);
+
 const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 export const formatDate = (iso: string) =>

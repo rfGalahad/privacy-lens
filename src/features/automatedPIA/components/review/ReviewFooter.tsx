@@ -15,6 +15,7 @@ type ReviewFooterProps = {
   totalCount: number;
   computedLevel: RiskLevel;
   aiLevel: RiskLevel;
+  isSubmitting?: boolean;
   onAcceptAllPending: () => void;
   onFinalize: (payload: Pick<FinalizePayload, 'finalLevel' | 'levelJustification'>) => void;
 };
@@ -23,21 +24,26 @@ type ReviewFooterProps = {
 // TYPES
 //-----------------------------------------------------------
 
+
+
 export const ReviewFooter = ({
-  pendingCount, 
-  totalCount, 
-  computedLevel, 
-  aiLevel, 
-  onAcceptAllPending, 
+  pendingCount,
+  totalCount,
+  computedLevel,
+  aiLevel,
+  isSubmitting = false,
+  onAcceptAllPending,
   onFinalize,
 }: ReviewFooterProps) => {
-  
   const [finalLevel, setFinalLevel] = useState<RiskLevel | ''>('');
   const [justification, setJustification] = useState('');
 
   const differsFromBoth = finalLevel !== '' && finalLevel !== computedLevel && finalLevel !== aiLevel;
   const canFinalize =
-    pendingCount === 0 && finalLevel !== '' && (!differsFromBoth || justification.trim().length > 0);
+    !isSubmitting &&
+    pendingCount === 0 &&
+    finalLevel !== '' &&
+    (!differsFromBoth || justification.trim().length > 0);
 
   const handleAcceptAll = () => {
     if (window.confirm(`Accept all ${pendingCount} remaining items without changes?`)) onAcceptAllPending();
@@ -52,7 +58,12 @@ export const ReviewFooter = ({
 
         <div className="flex flex-wrap items-center gap-3">
           {pendingCount > 0 && (
-            <button type="button" onClick={handleAcceptAll} className="text-sm text-accent hover:underline">
+            <button
+              type="button"
+              onClick={handleAcceptAll}
+              disabled={isSubmitting}
+              className="text-sm text-accent hover:underline disabled:opacity-40 disabled:no-underline"
+            >
               Accept all remaining
             </button>
           )}
@@ -61,8 +72,9 @@ export const ReviewFooter = ({
             Final risk level
             <select
               value={finalLevel}
+              disabled={isSubmitting}
               onChange={(e) => setFinalLevel(e.target.value as RiskLevel | '')}
-              className="rounded-sm border border-input-border bg-input-bg px-2 py-1 text-sm capitalize text-text-primary"
+              className="rounded-sm border border-input-border bg-input-bg px-2 py-1 text-sm capitalize text-text-primary disabled:opacity-60"
             >
               <option value="">Select…</option>
               {RISK_LEVEL_ORDER.map((level) => (
@@ -74,10 +86,11 @@ export const ReviewFooter = ({
           <button
             type="button"
             disabled={!canFinalize}
+            aria-busy={isSubmitting}
             onClick={() => finalLevel && onFinalize({ finalLevel, levelJustification: justification.trim() })}
             className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-text-on-light-primary hover:bg-accent-hover disabled:opacity-40"
           >
-            Finalize
+            {isSubmitting ? 'Finalizing…' : 'Finalize'}
           </button>
         </div>
       </div>
@@ -87,9 +100,10 @@ export const ReviewFooter = ({
           rows={2}
           maxLength={1000}
           value={justification}
+          disabled={isSubmitting}
           onChange={(e) => setJustification(e.target.value)}
           placeholder={`Your level (${finalLevel}) differs from the computed (${computedLevel}) and AI (${aiLevel}) levels. Explain why.`}
-          className="w-full rounded-sm border border-input-border bg-input-bg px-3 py-2 text-sm text-text-primary"
+          className="w-full rounded-sm border border-input-border bg-input-bg px-3 py-2 text-sm text-text-primary disabled:opacity-60"
         />
       )}
     </div>

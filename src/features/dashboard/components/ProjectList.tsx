@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import { ArrowUpRight, File, FilePlus2 } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, File, FilePlus2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import {
@@ -21,6 +21,7 @@ import {
 
 import type { ProjectItem } from '../dashboardStats';
 import { useRolePath } from '@/features/auth/hooks/useRolePath';
+import { cn } from '@/lib/cn';
 
 //-----------------------------------------------------------
 // CONSTANTS
@@ -83,29 +84,31 @@ export const ProjectList = ({
         </div>
       ) : (
         <ItemGroup variant="cards">
-          {visible.map(({ pia, kind }, index) => {
-            
-            const { 
-              label: piaStatusLabel, 
-              color: piaStatusColor, 
-              icon: PIAStatusIcon 
+          {visible.map(({ pia, kind, needsAttention, message }, index) => {
+            const {
+              label: piaStatusLabel,
+              color: piaStatusColor,
+              icon: PIAStatusIcon,
             } = getPIAStatus(pia.status);
 
-            const { 
-              label: departmentLabel, 
-              Icon: DepartmentIcon 
+            const {
+              label: departmentLabel,
+              Icon: DepartmentIcon,
             } = getDepartment(pia.department);
 
             const to = kind === 'draft'
-              ? rolePath("pias/new")
+              ? rolePath('pias/new')
               : rolePath(`pias/${pia.id}`);
 
             return (
               <Item
-                key={`${pia.id}-${kind}`}
+                key={pia.id}
                 variant="card"
                 interactive
-                className="enter-row group relative"
+                className={cn(
+                  'enter-row group relative',
+                  needsAttention && 'border-l-4 border-l-warning',
+                )}
                 style={{ '--enter-delay': `${index * 50}ms` } as CSSProperties}
               >
                 <ItemContent>
@@ -121,12 +124,28 @@ export const ProjectList = ({
                       />
                     </Link>
                   </ItemTitle>
+
                   <ItemDescription className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Badge size="sm" variant="plain" leftIcon={<DepartmentIcon />}>
                       {departmentLabel}
                     </Badge>
                   </ItemDescription>
+
+                  {message && (
+                    <p
+                      className={cn(
+                        'mt-2 flex items-start gap-1.5 text-xs',
+                        needsAttention ? 'text-text-primary' : 'text-text-secondary',
+                      )}
+                    >
+                      {needsAttention && (
+                        <AlertCircle aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
+                      )}
+                      <span>{message}</span>
+                    </p>
+                  )}
                 </ItemContent>
+
                 <ItemActions>
                   <Badge size="md" variant="outline" color={piaStatusColor} leftIcon={<PIAStatusIcon />}>
                     {piaStatusLabel}

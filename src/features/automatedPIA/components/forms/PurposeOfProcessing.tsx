@@ -9,17 +9,7 @@ import {
   purposeOfProcessingFieldNames,
 } from '../../schema/purposeOfProcessingSchema'
 import SectionHeader from './SectionHeader'
-
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type PurposeOfProcessingProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
+import type { PIAStepProps } from './types'
 
 //-----------------------------------------------------------
 // COMPONENTS
@@ -27,8 +17,16 @@ type PurposeOfProcessingProps = {
 
 export const PurposeOfProcessing = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as PurposeOfProcessingProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps,
+    onSaveDraft,
+    isSavingDraft
+  }) => {
 
     const handleNextClick = async () => {
       await form.validateAllFields('submit')
@@ -109,6 +107,8 @@ export const PurposeOfProcessing = withForm({
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

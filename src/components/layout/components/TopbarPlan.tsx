@@ -1,10 +1,18 @@
 import { useSubscription } from "@/features/subscription/hooks/useSubscription";
-import { getPlan } from "@/features/subscription/plans";
+import { getPlan } from "@/features/subscription/constants/plans";
 import { Link } from "react-router-dom";
+
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
 
 interface TopbarPlanProps {
   to: string;
 }
+
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
 
 const STATUS_DOT = {
   active: "bg-accent",
@@ -23,7 +31,12 @@ const STATUS_LABEL = {
   expired: "Expired",
 } as const;
 
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
+
 export default function TopbarPlan({ to }: TopbarPlanProps) {
+  
   const { subscription, plan, loading } = useSubscription();
 
   if (loading) {

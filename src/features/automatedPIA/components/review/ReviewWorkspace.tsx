@@ -19,11 +19,25 @@ import {
 
 import { AnswersPanel } from './AnswersPanel';
 import { ReviewFooter } from './ReviewFooter';
+import { useFinalizeReview } from '../../hooks/useFinalizeReview';
 
 
-export const ReviewWorkspace = ({ submission }: { submission: AnalyzedPIA }) => {
+export const ReviewWorkspace = ({ 
+  submission, 
+  canReview
+}: { 
+  submission: AnalyzedPIA;
+  canReview: boolean;
+}) => {
+
+  const finalize = useFinalizeReview({
+    id: submission.id,
+    title: submission.projectName,        
+    ownerId: submission.submittedBy,    
+  });
 
   const { analysis, formValues } = submission;
+
   const isCompleted = submission.status === 'review_completed';
 
   // A completed submission starts from its saved review, not the AI draft.
@@ -39,8 +53,13 @@ export const ReviewWorkspace = ({ submission }: { submission: AnalyzedPIA }) => 
   const [mode, setMode] = useState<ResultMode>(isCompleted ? 'finalized' : 'review');
   const [justFinalized, setJustFinalized] = useState(false);
 
-  const { review: draft, actionsFor, acceptAllPending, pendingCount, totalCount } =
-    useReviewDraft(analysis.result);
+  const { 
+    review: draft, 
+    actionsFor, 
+    acceptAllPending, 
+    pendingCount, 
+    totalCount 
+  } = useReviewDraft(analysis.result);
 
   const review = finalized?.review ?? draft;
 
@@ -64,6 +83,7 @@ export const ReviewWorkspace = ({ submission }: { submission: AnalyzedPIA }) => 
 
   return (
     <div className="flex flex-col gap-6">
+      {/* HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">{submission.projectName}</h1>
@@ -75,6 +95,7 @@ export const ReviewWorkspace = ({ submission }: { submission: AnalyzedPIA }) => 
         {mode === 'finalized' && reportData && <DownloadPdfButton data={reportData} />}
       </div>
 
+      {/* ALERT */}
       {mode === 'finalized' && finalized && (
         <Alert variant="success">
           {justFinalized
@@ -90,26 +111,49 @@ export const ReviewWorkspace = ({ submission }: { submission: AnalyzedPIA }) => 
 
       <AnswersPanel values={formValues} />
 
-      <RiskList items={review.risks} mode={mode} actions={actionsFor('risks')} />
-      <GapList items={review.gaps} mode={mode} actions={actionsFor('gaps')} />
+      <RiskList
+        items={review.risks}
+        mode={mode}
+        actions={canReview ? actionsFor('risks') : undefined}
+      />
+      <GapList
+        items={review.gaps}
+        mode={mode}
+        actions={canReview ? actionsFor('gaps') : undefined}
+      />
       <RecommendationList
         items={review.recommendations}
         mode={mode}
-        actions={actionsFor('recommendations')}
+        actions={canReview ? actionsFor('recommendations') : undefined}
       />
 
-      {mode === 'review' && (
+      {mode === 'review' && canReview && (
         <ReviewFooter
           pendingCount={pendingCount}
           totalCount={totalCount}
           computedLevel={analysis.level}
           aiLevel={analysis.result.suggestedRiskLevel}
           onAcceptAllPending={acceptAllPending}
-          onFinalize={(payload) => {
-            setFinalized({ review: draft, ...payload });
-            setJustFinalized(true);
-            setMode('finalized');
-          }}
+          isSubmitting={finalize.isPending}
+          onFinalize={(payload) =>
+            finalize.mutate(
+              {
+                assessmentId: submission.assessmentId!,
+                piaId: submission.id,
+                reviewId: submission.reviewId,
+                review: draft,
+                finalLevel: payload.finalLevel,
+                levelJustification: payload.levelJustification,
+              },
+              {
+                onSuccess: () => {
+                  setFinalized({ review: draft, ...payload });
+                  setJustFinalized(true);
+                  setMode('finalized');
+                },
+              },
+            )
+          }
         />
       )}
     </div>

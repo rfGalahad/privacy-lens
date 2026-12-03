@@ -8,17 +8,8 @@ import {
   privacyRisksFieldNames,
 } from '../../schema/privacyRisksSchema'
 import SectionHeader from './SectionHeader'
+import type { PIAStepProps } from './types'
 
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type PrivacyRisksProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
 
 //-----------------------------------------------------------
 // COMPONENT
@@ -26,8 +17,16 @@ type PrivacyRisksProps = {
 
 export const PrivacyRisks = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as PrivacyRisksProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps, 
+    onSaveDraft, 
+    isSavingDraft 
+  }) => {
 
     const handleNextClick = async () => {
       await form.validateAllFields('submit')
@@ -50,6 +49,7 @@ export const PrivacyRisks = withForm({
           step={{ current: currentStep, total: totalSteps }}
         />
 
+        {/* FORM */}
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
             name="identifiedRisks"
@@ -70,10 +70,13 @@ export const PrivacyRisks = withForm({
           </form.AppField>
         </div>
 
+        {/* FORM BUTTONS */}
         <FormButtons
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

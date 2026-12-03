@@ -1,4 +1,3 @@
-// components/forms/PersonalDataCollected.tsx
 import { Database } from 'lucide-react'
 import { withForm } from '@/lib/form'
 
@@ -11,17 +10,8 @@ import {
   personalDataCollectedFieldNames,
 } from '../../schema/personalDataCollectedSchema'
 import SectionHeader from './SectionHeader'
+import type { PIAStepProps } from './types'
 
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type PersonalDataCollectedProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
 
 //-----------------------------------------------------------
 // COMPONENT
@@ -29,8 +19,16 @@ type PersonalDataCollectedProps = {
 
 export const PersonalDataCollected = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as PersonalDataCollectedProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps, 
+    onSaveDraft, 
+    isSavingDraft   
+  }) => {
 
     const handleNextClick = async () => {
       await form.validateAllFields('submit')
@@ -108,6 +106,8 @@ export const PersonalDataCollected = withForm({
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

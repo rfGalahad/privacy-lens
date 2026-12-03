@@ -1,4 +1,3 @@
-// components/forms/SecurityMeasures.tsx
 import { ShieldCheck } from 'lucide-react'
 import { withForm } from '@/lib/form'
 
@@ -9,17 +8,8 @@ import {
   securityMeasuresFieldNames,
 } from '../../schema/securityMeasuresSchema'
 import SectionHeader from './SectionHeader'
+import type { PIAStepProps } from './types'
 
-//-----------------------------------------------------------
-// TYPES
-//-----------------------------------------------------------
-
-type SecurityMeasuresProps = {
-  handleBack: () => void;
-  handleNext: () => void;
-  currentStep: number;
-  totalSteps: number;
-}
 
 //-----------------------------------------------------------
 // COMPONENT
@@ -27,8 +17,16 @@ type SecurityMeasuresProps = {
 
 export const SecurityMeasures = withForm({
   defaultValues: piaFormDefaultValues,
-  props: {} as SecurityMeasuresProps,
-  render: ({ form, handleBack, handleNext, currentStep, totalSteps }) => {
+  props: {} as PIAStepProps,
+  render: ({ 
+    form, 
+    handleBack, 
+    handleNext, 
+    currentStep, 
+    totalSteps, 
+    onSaveDraft, 
+    isSavingDraft 
+  }) => {
 
     const handleNextClick = async () => {
       await form.validateAllFields('submit')
@@ -51,6 +49,7 @@ export const SecurityMeasures = withForm({
           step={{ current: currentStep, total: totalSteps }}
         />
 
+        {/* FORM */}
         <div className='flex flex-col gap-4 px-4'>
           <form.AppField
             name="organizationalSafeguards"
@@ -107,10 +106,13 @@ export const SecurityMeasures = withForm({
           </form.AppField>
         </div>
 
+        {/* FORM BUTTONS */}
         <FormButtons
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
+          onSaveDraft={onSaveDraft}          
+          isSavingDraft={isSavingDraft}
         />
       </div>
     )

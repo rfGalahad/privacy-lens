@@ -1,8 +1,9 @@
 import { Cpu } from 'lucide-react';
 import { useState } from 'react';
+
 import Alert from '@/components/feedback/Alert';
 import { SectionCard, Toggle } from '@/components/ui';
-import type { AIUsage } from '@/lib/supabase/pia';
+import type { AIUsage } from '@/lib/supabase/ai';
 
 
 export const AiControlCard = ({ usage }: { usage: AIUsage }) => {

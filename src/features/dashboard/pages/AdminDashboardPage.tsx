@@ -3,29 +3,36 @@ import { Clock, Eye, AlertTriangle, CheckCircle2, Timer } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 
 import {
-  getAIUsage,
   isSubmitted,
   listPIAs,
   type SubmittedPIA,
 } from '@/lib/supabase/pia';
+import { getAIUsage } from '@/lib/supabase/ai';
+import { Badge, Button } from '@/components/ui';
+import { RecentActivityWidget, useActivityLog } from '@/features/activityLog';
 
-import { getAgreement, getOpenQueue, getOpenRiskCounts, getQueueStats, getWorkload } from '../adminStats';
+import { getAgreement, getOpenQueue, getQueueStats, getWorkload } from '../adminStats';
+import { AdminDashboardSkeleton, CardSkeleton } from '../components/skeleton/AdminDashboardSkeleton';
 import { AdminStatCard } from '../components/AdminStatCard';
 import { QueueTable } from '../components/QueueTable';
 import { ReviewerWorkload } from '../components/ReviewerWorkload';
 import { AgreementCard } from '../components/AgreementCard';
 import { AiControlCard } from '../components/AIControlCard';
-import { RecentActivity } from '@/features/activityLog';
-import { MOCK_ACTIVITY } from '@/lib/supabase/activityLog';
-import { Badge, Button } from '@/components/ui';
 
-// Stable reference while loading so the memo below doesn't recompute on every render
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
+
 const NO_ITEMS: SubmittedPIA[] = [];
 
+//-----------------------------------------------------------
+// PAGE
+//-----------------------------------------------------------
 
 export const AdminDashboardPage = () => {
 
-  // Same key as the PIA Projects page, so both share one cached request
+  const activity = useActivityLog(10);
+
   const pias = useQuery({
     queryKey: ['pia-list', 'all'],
     queryFn: () => listPIAs(),
@@ -40,25 +47,20 @@ export const AdminDashboardPage = () => {
     () => (pias.data ? pias.data.filter(isSubmitted) : NO_ITEMS),
     [pias.data],
   );
-
+     
   const data = useMemo(() => ({
     stats: getQueueStats(items),
     queue: getOpenQueue(items),
-    risks: getOpenRiskCounts(items),
     workload: getWorkload(items),
     agreement: getAgreement(items),
   }), [items]);
 
   const { stats } = data;
+
   const aiEnabled = usage.data?.aiEnabled ?? true;
 
   if (pias.isLoading) {
-    return (
-      <div className="mx-auto flex flex-col gap-4 py-6">
-        <h1 className="text-2xl font-bold text-text-primary">Admin Dashboard</h1>
-        <p className="text-text-secondary">Loading dashboard…</p>
-      </div>
-    );
+    return <AdminDashboardSkeleton/>
   }
 
   if (pias.isError) {
@@ -138,22 +140,23 @@ export const AdminDashboardPage = () => {
           <AgreementCard data={data.agreement} />
           {usage.data ? (
             <AiControlCard usage={usage.data} />
-          ) : (
+          ) : usage.isError ? (
             <section id="ai-control" className="rounded-md border border-border bg-surface p-6 text-sm text-text-secondary">
-              {usage.isError ? (
-                <div className="flex items-center justify-between gap-3">
-                  <p>Couldn’t load AI usage.</p>
-                  <Button size="sm" variant="outlined" label="Try again" onClick={() => usage.refetch()} />
-                </div>
-              ) : (
-                <p>Loading AI usage…</p>
-              )}
+              <div className="flex items-center justify-between gap-3">
+                <p>Couldn’t load AI usage.</p>
+                <Button size="sm" variant="outlined" label="Try again" onClick={() => usage.refetch()} />
+              </div>
             </section>
+          ) : (
+            <div id="ai-control" role="status" aria-busy="true">
+              <span className="sr-only">Loading AI usage…</span>
+              <CardSkeleton rows={3} />
+            </div>
           )}
         </div>
         <div className="flex flex-col gap-6 lg:col-span-4">
           <ReviewerWorkload rows={data.workload} />
-          <RecentActivity data={MOCK_ACTIVITY} />
+          <RecentActivityWidget data={activity.data ?? []} />
         </div>
       </section>
     </div>

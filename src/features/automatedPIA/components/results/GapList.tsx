@@ -51,6 +51,7 @@ const DecisionBadge = ({ decision }: { decision: Decision }) => {
 export const GapList = ({ items, mode, actions }: ReviewListProps<ReviewGap>) => {
 
   const isReview = mode === 'review';
+  const canEdit = isReview && !!actions;
 
   const shown = useMemo(
     () => (isReview ? items : items.filter((i) => i.decision !== 'rejected')),
@@ -70,7 +71,7 @@ export const GapList = ({ items, mode, actions }: ReviewListProps<ReviewGap>) =>
     >
       {shown.length === 0 ? (
         <p className="py-2 text-sm text-text-muted">
-          {isReview ? 'No gaps found yet. Add one below.' : 'No gaps were included in this review.'}
+          {canEdit ? 'No gaps found yet. Add one below.' : 'No gaps were included in this review.'}
         </p>
       ) : (
         <ItemGroup variant="divided">
@@ -115,7 +116,7 @@ export const GapList = ({ items, mode, actions }: ReviewListProps<ReviewGap>) =>
                   </p>
                 </ItemContent>
 
-                {isReview && (
+                {isReview && actions && (
                   <ItemActions className="flex justify-end gap-1.5 sm:shrink-0">
                     {isRejected ? (
                       <Button
@@ -158,7 +159,7 @@ export const GapList = ({ items, mode, actions }: ReviewListProps<ReviewGap>) =>
         </ItemGroup>
       )}
 
-      {isReview && (
+      {isReview && actions && (
         <div className={cn(shown.length > 0 && 'mt-4 border-t border-border pt-4')}>
           <AddItem label="Add gap" fields={GAP_FIELDS} onAdd={actions.add} />
         </div>

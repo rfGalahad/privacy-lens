@@ -1,3 +1,5 @@
+import { supabase } from '@/lib/supabase/client';
+
 //-----------------------------------------------------------
 // TYPES
 //-----------------------------------------------------------
@@ -21,239 +23,124 @@ export type ActivityTargetType = 'pia_project' | 'user';
 
 export interface ActivityLog {
   id: string;
-  type: ActivityType; // added so ActivityType is actually used (and filterable)
+  type: ActivityType;
   actorId: string;
   actorName: string;
   action: string;
   targetType: ActivityTargetType;
   targetId: string;
   targetLabel: string;
-  subjectUserId: string | null; // user the event is about: project owner (PIA events) or affected user (user events)
+  subjectUserId: string | null;
   description: string;
   createdAt: string; // ISO
 }
 
+type ActivityLogRow = {
+  id: string;
+  actor_id: string;
+  actor_name: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  target_label: string;
+  subject_user_id: string | null;
+  description: string;
+  created_at: string;
+};
+
+export type NewActivityLog = {
+  type: ActivityType;          // stored in `action` (the event key)
+  actorId: string;
+  actorName: string;
+  targetType: ActivityTargetType;
+  targetId: string;
+  targetLabel: string;
+  subjectUserId: string | null; // project owner (PIA events) or affected user (user events)
+  description: string;
+};
+
+type RecentActivityOptions = {
+  limit?: number;
+  includeActor?: boolean; // also include events the user performed, not just ones about them
+};
+
 //-----------------------------------------------------------
-// MOCK DATAS
+// CONSTANTS
 //-----------------------------------------------------------
 
-export const MOCK_ACTIVITY: ActivityLog[] = [
-  // ── PIA activity ─────────────────────────────────────────────
-  {
-    id: 'a1',
-    type: 'submitted',
-    actorId: 'USERID-0001',
-    actorName: 'Maria Santos',
-    action: 'Submitted for review',
-    targetType: 'pia_project',
-    targetId: 'PIA-001',
-    targetLabel: 'Clinic Patient Portal',
-    subjectUserId: 'USERID-0001',
-    description: 'Submitted for review',
-    createdAt: '2026-11-08',
-  },
-  {
-    id: 'a2',
-    type: 'pending_review',
-    actorId: 'USERID-0002',
-    actorName: 'Daniel Reyes',
-    action: 'Started working on it',
-    targetType: 'pia_project',
-    targetId: 'PIA-002',
-    targetLabel: 'HR Payroll System',
-    subjectUserId: 'USERID-0004',
-    description: 'A reviewer started working on it',
-    createdAt: '2026-11-07',
-  },
+const APPLICATION = 'privacy_lens';
 
-  // ── User activity ────────────────────────────────────────────
-  {
-    id: 'a3',
-    type: 'user_added',
-    actorId: 'USERID-0003',
-    actorName: 'Angela Cruz',
-    action: 'Added a user',
-    targetType: 'user',
-    targetId: 'USERID-0005',
-    targetLabel: 'Kevin Lim',
-    subjectUserId: 'USERID-0005',
-    description: 'Added Kevin Lim as Reviewer',
-    createdAt: '2026-11-06',
-  },
+const ACTIVITY_COLUMNS =
+  'id, actor_id, actor_name, action, target_type, target_id, target_label, subject_user_id, description, created_at';
 
-  // ── PIA activity ─────────────────────────────────────────────
-  {
-    id: 'a4',
-    type: 'review_completed',
-    actorId: 'USERID-0002',
-    actorName: 'Daniel Reyes',
-    action: 'Review completed',
-    targetType: 'pia_project',
-    targetId: 'PIA-003',
-    targetLabel: 'Newsletter Signup',
-    subjectUserId: 'USERID-0004',
-    description: 'Review completed',
-    createdAt: '2026-11-05',
-  },
-  {
-    id: 'a5',
-    type: 'draft',
-    actorId: 'USERID-0004',
-    actorName: 'You',
-    action: 'Saved a draft',
-    targetType: 'pia_project',
-    targetId: 'PIA-004',
-    targetLabel: 'Visitor Management Kiosk',
-    subjectUserId: 'USERID-0004',
-    description: 'You saved a draft',
-    createdAt: '2026-11-04',
-  },
+//-----------------------------------------------------------
+// MAPPER
+//-----------------------------------------------------------
 
-  // ── User activity ────────────────────────────────────────────
-  {
-    id: 'a6',
-    type: 'user_role_changed',
-    actorId: 'USERID-0003',
-    actorName: 'Angela Cruz',
-    action: 'Changed a user role',
-    targetType: 'user',
-    targetId: 'USERID-0002',
-    targetLabel: 'Daniel Reyes',
-    subjectUserId: 'USERID-0002',
-    description: 'Changed Daniel Reyes from Reviewer to Senior Reviewer',
-    createdAt: '2026-11-03',
-  },
+const toActivityLog = (row: ActivityLogRow): ActivityLog => ({
+  id: row.id,
+  type: row.action as ActivityType, // `action` holds the event key
+  actorId: row.actor_id,
+  actorName: row.actor_name,
+  action: row.action,
+  targetType: row.target_type as ActivityTargetType,
+  targetId: row.target_id,
+  targetLabel: row.target_label,
+  subjectUserId: row.subject_user_id,
+  description: row.description,
+  createdAt: row.created_at,
+});
 
-  // ── PIA activity ─────────────────────────────────────────────
-  {
-    id: 'a7',
-    type: 'in_review',
-    actorId: 'USERID-0005',
-    actorName: 'Kevin Lim',
-    action: 'Review in progress',
-    targetType: 'pia_project',
-    targetId: 'PIA-006',
-    targetLabel: 'Vendor Onboarding Portal',
-    subjectUserId: 'USERID-0001',
-    description: 'Kevin Lim is reviewing this assessment',
-    createdAt: '2026-11-02',
-  },
+//-----------------------------------------------------------
+// QUERIES
+//-----------------------------------------------------------
 
-  // ── User activity ────────────────────────────────────────────
-  {
-    id: 'a8',
-    type: 'user_removed',
-    actorId: 'USERID-0003',
-    actorName: 'Angela Cruz',
-    action: 'Removed a user',
-    targetType: 'user',
-    targetId: 'USERID-0006',
-    targetLabel: 'Paolo Garcia',
-    subjectUserId: 'USERID-0006',
-    description: 'Removed Paolo Garcia from the workspace',
-    createdAt: '2026-10-31',
-  },
+export const logActivity = async (entry: NewActivityLog): Promise<void> => {
+  const { error } = await supabase.from('activity_logs').insert({
+    application: APPLICATION,
+    action: entry.type,
+    actor_id: entry.actorId,
+    actor_name: entry.actorName,
+    target_type: entry.targetType,
+    target_id: entry.targetId,
+    target_label: entry.targetLabel,
+    subject_user_id: entry.subjectUserId,
+    description: entry.description,
+  });
 
-  // ── PIA activity ─────────────────────────────────────────────
-  {
-    id: 'a9',
-    type: 'deleted',
-    actorId: 'USERID-0001',
-    actorName: 'Maria Santos',
-    action: 'Deleted a project',
-    targetType: 'pia_project',
-    targetId: 'PIA-007',
-    targetLabel: 'Legacy CRM Export',
-    subjectUserId: 'USERID-0001',
-    description: 'Deleted this assessment',
-    createdAt: '2026-10-30',
-  },
-  {
-    id: 'a10',
-    type: 'review_completed',
-    actorId: 'USERID-0003',
-    actorName: 'Angela Cruz',
-    action: 'Review completed',
-    targetType: 'pia_project',
-    targetId: 'PIA-005',
-    targetLabel: 'Student Records Archive',
-    subjectUserId: 'USERID-0001',
-    description: 'Review completed',
-    createdAt: '2026-10-28',
-  },
+  // A failed log should never fail the action the user actually took.
+  if (error) console.error('Failed to write activity log', error);
+};
 
-  // ── User activity ────────────────────────────────────────────
-  {
-    id: 'a11',
-    type: 'user_added',
-    actorId: 'USERID-0003',
-    actorName: 'Angela Cruz',
-    action: 'Added a user',
-    targetType: 'user',
-    targetId: 'USERID-0007',
-    targetLabel: 'Rina Villanueva',
-    subjectUserId: 'USERID-0007',
-    description: 'Added Rina Villanueva as Requester',
-    createdAt: '2026-10-27',
-  },
+export const fetchActivityLog = async (limit = 500): Promise<ActivityLog[]> => {
+  const { data, error } = await supabase
+    .from('activity_logs')
+    .select(ACTIVITY_COLUMNS)
+    .eq('application', APPLICATION)
+    .order('created_at', { ascending: false })
+    .limit(limit);
 
-  // ── PIA activity ─────────────────────────────────────────────
-  {
-    id: 'a12',
-    type: 'submitted',
-    actorId: 'USERID-0005',
-    actorName: 'Kevin Lim',
-    action: 'Submitted for review',
-    targetType: 'pia_project',
-    targetId: 'PIA-008',
-    targetLabel: 'Library Loan Tracker',
-    subjectUserId: 'USERID-0005',
-    description: 'Submitted for review',
-    createdAt: '2026-10-25',
-  },
+  if (error) throw error;
+  return (data as ActivityLogRow[]).map(toActivityLog);
+};
 
-  // ── User activity ────────────────────────────────────────────
-  {
-    id: 'a13',
-    type: 'user_role_changed',
-    actorId: 'USERID-0003',
-    actorName: 'Angela Cruz',
-    action: 'Changed a user role',
-    targetType: 'user',
-    targetId: 'USERID-0001',
-    targetLabel: 'Maria Santos',
-    subjectUserId: 'USERID-0001',
-    description: 'Changed Maria Santos from Requester to Reviewer',
-    createdAt: '2026-10-22',
-  },
+export const fetchRecentActivity = async (
+  userId: string,
+  { limit = 200, includeActor = false }: RecentActivityOptions = {},
+): Promise<ActivityLog[]> => {
+  let query = supabase
+    .from('activity_logs')
+    .select(ACTIVITY_COLUMNS)
+    .eq('application', APPLICATION)
+    .eq('target_type', 'pia_project')
+    .order('created_at', { ascending: false })
+    .limit(limit);
 
-  // ── PIA activity ─────────────────────────────────────────────
-  {
-    id: 'a14',
-    type: 'draft',
-    actorId: 'USERID-0001',
-    actorName: 'Maria Santos',
-    action: 'Saved a draft',
-    targetType: 'pia_project',
-    targetId: 'PIA-009',
-    targetLabel: 'Alumni Donation Form',
-    subjectUserId: 'USERID-0001',
-    description: 'Saved a draft',
-    createdAt: '2026-10-20',
-  },
+  query = includeActor
+    ? query.or(`subject_user_id.eq.${userId},actor_id.eq.${userId}`)
+    : query.eq('subject_user_id', userId);
 
-  // ── User activity ────────────────────────────────────────────
-  {
-    id: 'a15',
-    type: 'user_removed',
-    actorId: 'USERID-0003',
-    actorName: 'Angela Cruz',
-    action: 'Removed a user',
-    targetType: 'user',
-    targetId: 'USERID-0008',
-    targetLabel: 'Samuel Ong',
-    subjectUserId: 'USERID-0008',
-    description: 'Removed Samuel Ong from the workspace',
-    createdAt: '2026-10-18',
-  },
-];
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data as ActivityLogRow[]).map(toActivityLog);
+};

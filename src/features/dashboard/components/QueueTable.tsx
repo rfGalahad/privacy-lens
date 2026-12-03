@@ -14,12 +14,16 @@ import {
 } from '@/components/ui';
 import { getDepartment } from '@/features/automatedPIA/constants/departments';
 import type { SubmittedPIA } from '@/lib/supabase/pia';
+import { isOverdue, SLA_DAYS } from '../adminStats';
+import { daysBetween } from '@/utils/date';
+import { useRolePath } from '@/features/auth/hooks/useRolePath';
 
-import { daysBetween, isOverdue, SLA_DAYS } from '../adminStats';
 
 
 export const QueueTable = ({ items }: { items: SubmittedPIA[] }) => {
   
+  const rolePath = useRolePath();
+
   const sorted = useMemo(
     () =>
       [...items].sort(
@@ -59,7 +63,8 @@ export const QueueTable = ({ items }: { items: SubmittedPIA[] }) => {
         </div>
       ) : (
         <ItemGroup variant="cards">
-          {items.map((item, index) => {
+          {sorted.map((item, index) => {
+
             const waiting = daysBetween(item.submittedAt);
             const overdue = isOverdue(item);
             const { label: departmentLabel, Icon: DepartmentIcon } = getDepartment(item.department);
@@ -75,7 +80,7 @@ export const QueueTable = ({ items }: { items: SubmittedPIA[] }) => {
                 <ItemContent>
                   <ItemTitle>
                     <Link
-                      to={`/admin/pia/${item.id}`}
+                      to={rolePath(`pia/${item.id}`)}
                       className="inline-flex items-center gap-1 transition-colors after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus-ring group-hover:text-accent motion-reduce:transition-none"
                     >
                       {item.projectName}

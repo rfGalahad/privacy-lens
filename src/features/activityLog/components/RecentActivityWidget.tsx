@@ -14,23 +14,29 @@ import type { ActivityLog } from '@/lib/supabase/activityLog';
 import { formatDate, formatRelative } from '@/utils/date';
 import { getActivityEvent } from '@/features/activityLog/activityEvent';
 
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
+
 const DEFAULT_LIMIT = 5;
+const ROW_CLASS = '-mx-2 -my-1 flex min-w-0 flex-1 items-start justify-between gap-3 rounded-md px-2 py-1';
 
 const getEventHref = (event: ActivityLog): string | null =>
   event.targetId ? `/users/pias/${event.targetId}` : null;
 
-/** Shared by the link and non-link rows so both align identically. */
-const ROW_CLASS = '-mx-2 -my-1 flex min-w-0 flex-1 items-start justify-between gap-3 rounded-md px-2 py-1';
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
 
-export const ActivityFeed = ({
-  events,
+export const RecentActivityWidget = ({
+  data,
   limit = DEFAULT_LIMIT,
 }: {
-  events: ActivityLog[];
+  data: ActivityLog[];
   limit?: number;
 }) => {
-  const visible = events.slice(0, limit);
-  const hasMore = events.length > limit;
+  const visible = data.slice(0, limit);
+  const hasMore = data.length > limit;
 
   return (
     <SectionCard
@@ -42,7 +48,7 @@ export const ActivityFeed = ({
         ) : undefined
       }
     >
-      {events.length === 0 ? (
+      {data.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
           <Inbox aria-hidden className="h-6 w-6 text-text-muted" />
           <p className="text-sm text-text-secondary">No recent activity.</p>
@@ -50,6 +56,7 @@ export const ActivityFeed = ({
       ) : (
         <ItemGroup className="gap-0">
           {visible.map((event, index) => {
+            
             const { label, color, icon: Icon } = getActivityEvent(event.type);
             const href = getEventHref(event);
             const isLast = index === visible.length - 1;

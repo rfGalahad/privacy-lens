@@ -4,23 +4,27 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { listPIAs, type PIAListRow } from '@/lib/supabase/pia';
+import { RecentActivityWidget, useRecentActivity } from '@/features/activityLog';
 
 import { getProjectItems } from '../dashboardStats';
 import { ProjectList } from '../components/ProjectList';
-import { ActivityFeed } from '../components/ActivityFeed';
-import { MOCK_ACTIVITY } from '@/lib/supabase/activityLog';
 
-// Stable reference while loading so the memo below doesn't recompute on every render
+//-----------------------------------------------------------
+// CONSTANTS 
+//-----------------------------------------------------------
+
 const NO_ITEMS: PIAListRow[] = [];
-
 const delay = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties;
 
+//-----------------------------------------------------------
+// PAGE
+//-----------------------------------------------------------
 
 export const AnalystDashboardPage = () => {
 
   const { user } = useAuth();
+  const activity = useRecentActivity(user?.id, { limit: 10 });
 
-  // Same key as "My PIAs", so both pages share one cached request
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['pia-list', user?.id],
     queryFn: () => listPIAs({ ownerId: user!.id }),
@@ -49,7 +53,7 @@ export const AnalystDashboardPage = () => {
           )}
         </div>
         <div className="flex flex-col gap-6" style={delay(160)}>
-          <ActivityFeed events={MOCK_ACTIVITY} />
+          <RecentActivityWidget data={activity.data ?? []} />
         </div>
       </div>
     </div>

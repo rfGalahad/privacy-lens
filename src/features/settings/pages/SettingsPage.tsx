@@ -1,11 +1,16 @@
 import { useState, type CSSProperties } from 'react';
-import { Bell, Palette, Shield, TriangleAlert, User, type LucideIcon } from 'lucide-react';
+import { Bell, CreditCard, Palette, Shield, TriangleAlert, User, type LucideIcon } from 'lucide-react';
 
 import { AccountSection } from '../components/AccountSection';
 import { AppearanceSection } from '../components/AppearanceSection';
 import { NotificationsSection } from '../components/NotificationsSection';
 import { ProfileSection } from '../components/ProfileSection';
 import { SecuritySection } from '../components/SecuritySection';
+import { SubscriptionSection } from '../components/SubscriptionSection';
+
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
 
 type NavItem = {
   id: string;
@@ -14,13 +19,22 @@ type NavItem = {
   Component: React.ComponentType;
 };
 
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
+
 const SECTIONS: NavItem[] = [
   { id: 'profile', label: 'Profile', icon: User, Component: ProfileSection },
+  { id: 'subscription', label: 'Subscription', icon: CreditCard, Component: SubscriptionSection },
   { id: 'appearance', label: 'Appearance', icon: Palette, Component: AppearanceSection },
   { id: 'notifications', label: 'Notifications', icon: Bell, Component: NotificationsSection },
   { id: 'security', label: 'Security', icon: Shield, Component: SecuritySection },
   { id: 'account', label: 'Account', icon: TriangleAlert, Component: AccountSection },
 ];
+
+//-----------------------------------------------------------
+// HELPERS
+//-----------------------------------------------------------
 
 const isValidId = (id: string) => SECTIONS.some((s) => s.id === id);
 
@@ -29,6 +43,10 @@ const getInitialSection = () => {
   const hash = window.location.hash.slice(1);
   return isValidId(hash) ? hash : SECTIONS[0].id;
 };
+
+//-----------------------------------------------------------
+// PAGE
+//-----------------------------------------------------------
 
 export const SettingsPage = () => {
   
