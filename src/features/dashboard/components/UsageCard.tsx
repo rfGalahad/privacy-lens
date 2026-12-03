@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react';
-import type { UserAIUsage } from '@/lib/supabase/pia';
 import { SectionCard } from '@/components/ui';
+import type { UserAIUsage } from '@/lib/supabase/ai';
 
 
 const Meter = ({ label, used, limit }: { label: string; used: number; limit: number }) => {
