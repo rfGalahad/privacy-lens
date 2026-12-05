@@ -54,6 +54,9 @@ export const ApprovalSignOff = withForm({
                 <form.AppField name={`${key}.name`}>
                   {(field) => <field.TextField label="Name" required />}
                 </form.AppField>
+                <form.AppField name={`${key}.signature`}>
+                  {(field) => <field.TextField label="Signature" required />}
+                </form.AppField>
                 <form.AppField name={`${key}.date`}>
                   {(field) => <field.TextField label="Date" type="date" required />}
                 </form.AppField>
