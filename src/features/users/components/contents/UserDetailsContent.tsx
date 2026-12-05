@@ -1,12 +1,18 @@
 import type { ReactNode } from 'react';
-
 import { formatDate } from '@/utils/date';
 import type { PrivacyLensUserRow } from '@/lib/supabase/users';
-
 import { PlanBadge, RoleBadges } from '../UserBadges';
 
 //-----------------------------------------------------------
-// ROW
+// TYPES
+//-----------------------------------------------------------
+
+interface UserDetailsContentProps {
+  user: PrivacyLensUserRow;
+}
+
+//-----------------------------------------------------------
+// SUB-COMPONENTS
 //-----------------------------------------------------------
 
 const DetailRow = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -19,10 +25,6 @@ const DetailRow = ({ label, children }: { label: string; children: ReactNode }) 
 //-----------------------------------------------------------
 // CONTENT
 //-----------------------------------------------------------
-
-interface UserDetailsContentProps {
-  user: PrivacyLensUserRow;
-}
 
 export const UserDetailsContent = ({ user }: UserDetailsContentProps) => (
   <dl className="divide-y divide-border border-y border-border">

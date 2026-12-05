@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Eye, Trash2 } from 'lucide-react';
+import { Eye, Plus, Trash2 } from 'lucide-react';
 
 import { useListFilters } from '@/hooks/useListFilters';
 import { formatDate } from '@/utils/date';
@@ -10,10 +10,17 @@ import type { TableFilterConfig } from '@/components/ui/TableFilters';
 import type { DataTableColumn } from '@/components/ui/DataTable';
 
 import { UserDetailsContent } from '../components/contents/UserDetailsContent';
+import {
+  AddUserContent,
+  ADD_USER_FORM_ID,
+  type AddUserFormValues,
+} from '../components/contents/AddUserContent';
 import { PlanBadge, RoleBadges } from '../components/UserBadges';
 import { getRole, ROLE_OPTIONS } from '../constants/roles';
 import { PLAN_OPTIONS, getPlanRank } from '../../subscription/constants/plans';
 import { useDeleteUsers } from '../hooks/useDeleteUsers';
+import { useAddUser } from '../hooks/useAddUser';
+import { useInviteUser } from '../hooks/useInviteUser';
 
 //-----------------------------------------------------------
 // CONSTANTS
@@ -129,14 +136,56 @@ const getColumns = ({ onView, onDelete }: ColumnHandlers): DataTableColumn<Priva
 //-----------------------------------------------------------
 
 export const UserManagementPage = () => {
-  // DELETE (selection, confirm dialog, mutation)
-  const { selected, setSelected, isDeleting, requestDelete, requestDeleteSelected, dialog } =
-    useDeleteUsers();
 
-  // SIDE PANEL
-  // `viewing` is kept after closing so the content doesn't vanish mid slide-out.
+  // DELETE (selection, confirm dialog, mutation)
+  const {
+    selected,
+    setSelected,
+    isDeleting,
+    requestDelete,
+    requestDeleteSelected,
+    dialog
+  } = useDeleteUsers();
+
+  // SIDE PANEL - USER DETAILS
   const [viewing, setViewing] = useState<PrivacyLensUserRow | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+
+  // SIDE PANEL - ADD USER
+  const [addOpen, setAddOpen] = useState(false);
+  const closeAdd = () => setAddOpen(false);
+
+  const addExisting = useAddUser(closeAdd);
+  const addNew = useInviteUser(closeAdd);
+
+  const isAdding = addExisting.isPending || addNew.isPending;
+  const addError = addExisting.error ?? addNew.error;
+
+  const openAdd = () => {
+    addExisting.reset();
+    addNew.reset();
+    setAddOpen(true);
+  };
+
+  const handleAdd = (v: AddUserFormValues) => {
+    const jobTitle = v.jobTitle.trim() || undefined;
+
+    if (v.mode === 'existing') {
+      addExisting.mutate({
+        subscriberId: v.subscriberId,
+        jobTitle,
+        planId: v.planId || undefined,
+      });
+    } else {
+      addNew.mutate({
+        firstName: v.firstName.trim(),
+        lastName: v.lastName.trim(),
+        email: v.email.trim(),
+        jobTitle,
+        planId: v.planId,
+      });
+    }
+  };
 
   const columns = useMemo(
     () =>
@@ -151,7 +200,13 @@ export const UserManagementPage = () => {
   );
 
   // FETCH PRIVACY_LENS_USERS LIST
-  const { data, isPending, isError, error, refetch } = useQuery(privacyLensUsersQuery);
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    refetch
+  } = useQuery(privacyLensUsersQuery);
 
   // HANDLE FILTERS
   const { form, items, isDirty, reset } = useListFilters({
@@ -165,7 +220,16 @@ export const UserManagementPage = () => {
   return (
     <div className="mx-auto flex w-full flex-col gap-6 pt-6">
       {/* HEADER */}
-      <h1 className="text-2xl font-bold text-text-primary">Users and Roles</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-text-primary">Users and Roles</h1>
+        <Button
+          size="sm"
+          variant="filled"
+          label="Add user"
+          prefixIcon={Plus}
+          onClick={openAdd}
+        />
+      </div>
 
       {/* FILTERS */}
       <TableFilters
@@ -232,6 +296,39 @@ export const UserManagementPage = () => {
         }
       >
         {viewing && <UserDetailsContent user={viewing} />}
+      </SidePanel>
+
+      {/* ADD USER - SIDE PANEL */}
+      <SidePanel
+        open={addOpen}
+        onClose={() => !isAdding && setAddOpen(false)}
+        title="Add user"
+        description="New users are added as Analysts."
+        ariaLabel="Add user"
+        side="right"
+        size="md"
+        closeOnOverlayClick={!isAdding}
+        closeOnEscape={!isAdding}
+        footer={
+          <>
+            <Button
+              size="sm"
+              variant="outlined"
+              label="Cancel"
+              disabled={isAdding}
+              onClick={() => setAddOpen(false)}
+            />
+            <Button
+              size="sm"
+              type="submit"
+              form={ADD_USER_FORM_ID}
+              label="Add user"
+              loading={isAdding}
+            />
+          </>
+        }
+      >
+        <AddUserContent onSubmit={handleAdd} errorMessage={addError?.message} />
       </SidePanel>
 
       {/* DELETE USER - CONFIRM DIALOG */}

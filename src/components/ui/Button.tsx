@@ -33,12 +33,14 @@ export interface ButtonBaseProps {
 type ActionButtonProps = ButtonBaseProps & {
   to?: undefined;
   type?: "button" | "submit" | "reset";
+  form?: string;
 };
 
 /** Renders a router <Link> styled as a button. */
 type LinkButtonProps = ButtonBaseProps & {
   to: string;
   type?: undefined;
+  form?: undefined;
 };
 
 export type ButtonProps = ActionButtonProps | LinkButtonProps;
@@ -116,6 +118,7 @@ export const Button = ({
   color = "primary",
   size = "md",
   type = "button",
+  form,
   to,
   prefixIcon: PrefixIcon,
   suffixIcon: SuffixIcon,
@@ -210,6 +213,7 @@ export const Button = ({
   return (
     <button
       type={type}
+      form={form}
       onClick={onClick}
       disabled={isDisabled}
       aria-busy={loading}

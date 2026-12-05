@@ -1,4 +1,3 @@
-
 const allowedOrigins = (Deno.env.get('TEST_APP_ORIGINS') ?? '')
   .split(',')
   .map(origin => origin.trim())

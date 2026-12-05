@@ -25,6 +25,22 @@ export type PrivacyLensUserRow = {
   updatedAt: string | null;
 };
 
+export interface AddPrivacyLensUserInput {
+  subscriberId: string;   // uuid
+  jobTitle?: string;
+  roles?: PrivacyLensRole[];
+  planId?: string; 
+}
+
+export interface InviteUserInput {
+  firstName: string;
+  lastName: string;
+  email: string;
+  jobTitle?: string;
+  roles?: PrivacyLensRole[];
+  planId: string;           // new, required for brand-new people
+}
+
 type PrivacyLensUserRecord = {
   user_id: string;
   subscriber_id: string;
@@ -81,6 +97,54 @@ const toPrivacyLensUserRow  = (row: PrivacyLensUserRecord): PrivacyLensUserRow =
     updatedAt: row.updated_at,
   };
 };
+
+export const plansQuery = queryOptions({
+  queryKey: ['plans'],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from('plans')
+      .select('plan_id, plan_name, price, services(service_name)')
+      .order('price');
+    if (error) throw error;
+    return data;
+  },
+});
+
+export async function invitePrivacyLensUser(input: InviteUserInput) {
+  const { data, error } = await supabase.functions.invoke('create-privacy-lens-user', { body: input });
+  if (error) throw error;
+  return data.userId as number;
+}
+
+export async function addPrivacyLensUser({
+  subscriberId,
+  jobTitle,
+  roles = ['analyst'],
+  planId
+}: AddPrivacyLensUserInput) {
+  const { data, error } = await supabase.rpc('add_privacy_lens_user', {
+    p_subscriber_id: subscriberId,
+    p_job_title: jobTitle ?? null,
+    p_roles: roles,
+    p_plan_id: planId ?? null,   // new
+  });
+  if (error) throw error;
+  return data as number;
+}
+
+// Subscribers who aren't Privacy Lens users yet (for the picker)
+export const availableSubscribersQuery = queryOptions({
+  queryKey: ['subscribers', 'available'],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from('subscribers')
+      .select('subscriber_id, first_name, last_name, email, privacy_lens_users!left(user_id)')
+      .is('privacy_lens_users', null)
+      .order('last_name');
+    if (error) throw error;
+    return data;
+  },
+});
 
 export const fetchPrivacyLensUsers = async (): Promise<PrivacyLensUserRow[]> => {
   const { data, error } = await supabase
