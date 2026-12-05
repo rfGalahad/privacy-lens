@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 const signOffEntrySchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  signature: z.string().min(1, 'Signature is required'),
+  // signature: z.string().min(1, 'Signature is required'),
   date: z.string().min(1, 'Date is required'),
 })
 
