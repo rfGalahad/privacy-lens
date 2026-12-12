@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import Alert from '@/components/feedback/Alert';
 import { formatDate } from '@/utils/date';
-import type { AnalyzedPIA, PIADetail } from '@/lib/supabase/pia';
+import type { AnalyzedPIA } from '@/lib/supabase/pia';
 
 import type { FinalizePayload, ResultMode } from '../../types/review';
 import type { PIAReportData } from '../pdf/reportTypes';
