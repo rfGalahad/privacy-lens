@@ -1,7 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 
 import type { RiskLevel } from '@/lib/supabase/pia';
-import logoSrc from '@/assets/logo-pdg-1.png'; // Philippine Data Guardians logo (PNG/JPG)
+import logoSrc from '@/assets/logo-pdg-2.png'; // Philippine Data Guardians logo (PNG/JPG)
 
 import type { PIACertificateData } from './certificateTypes';
 
@@ -169,7 +169,7 @@ export const CertificateDocument = ({
         </View>
 
         <Text style={styles.footer} fixed>
-          Privacy Impact Assessment by Philippine Data Guardians · www.philippinedataguardians.org
+          Privacy Impact Assessment by Philippine Data Guardians · pdg-pia.org
         </Text>
       </Page>
     </Document>

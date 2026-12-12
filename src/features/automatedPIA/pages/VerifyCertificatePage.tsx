@@ -49,11 +49,11 @@ export const VerifyCertificatePage = () => {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-bg p-4">
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface shadow-md">
+      <div className="w-full max-w-lg overflow-hidden rounded-md border border-border bg-surface shadow-md">
         {/* Header */}
         <header className="border-b border-border-2 bg-surface-2 px-6 py-4">
           <p className="text-xs uppercase tracking-widest text-text-muted">
-            Privacy Lens · Certificate verification
+            PIA · Certificate verification
           </p>
         </header>
 
