@@ -8,6 +8,7 @@ import type { PIAListRow } from '@/lib/supabase/pia';
 import { RiskSummary } from './RiskSummary';
 import { getPIAStatus } from '../../constants/piaStatus';
 
+
 export const PIAGridCard = ({ pia }: { pia: PIAListRow }) => {
 
   const { label, color, icon: Icon } = getPIAStatus(pia.status);

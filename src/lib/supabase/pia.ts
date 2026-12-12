@@ -47,8 +47,18 @@ export interface PIADetail extends PIAListRow {
   review: ReviewedResult | null;
   levelJustification: string | null;
   finalizedAt: string | null;
-  assessmentId: string | null; // NEW: needed by startReview
-  reviewId: string | null;     // NEW: needed by saveReview / finalizeReview
+  certificateNumber: string | null;
+  assessmentId: string | null; 
+  reviewId: string | null;     
+}
+
+export interface CertificateVerification {
+  certificate_number: string;
+  project_name: string;
+  department: string;
+  final_level: RiskLevel;
+  assessed_on: string;
+  finalized_at: string;
 }
 
 export interface PIAAnalysis {
@@ -168,7 +178,7 @@ const LIST_COLUMNS = `
 const toListRow = (r: PiaListDbRow): PIAListRow => ({
   id: r.id,
   projectName: r.project_name ?? 'Untitled PIA',
-  department: r.department ?? '',
+  department: r.department?.toUpperCase() ?? '',
   status: STATUS_MAP[r.status],
   computedScore: r.latest_score,
   computedLevel: r.latest_level,
@@ -233,7 +243,11 @@ export async function listReviewQueue(
 
 export async function getPIA(id: string): Promise<PIADetail | null> {
   const [piaRes, assessmentRes] = await Promise.all([
-    supabase.from('pia').select(`${LIST_COLUMNS}, data`).eq('id', id).maybeSingle(),
+    supabase
+      .from('pia')
+      .select(`${LIST_COLUMNS}, certificate_number, data`)
+      .eq('id', id)
+      .maybeSingle(),
     supabase
       .from('pia_assessments')
       .select('id, score, computed_level, breakdown, result')
@@ -246,7 +260,10 @@ export async function getPIA(id: string): Promise<PIADetail | null> {
   if (assessmentRes.error) throw assessmentRes.error;
   if (!piaRes.data) return null;
 
-  const row = piaRes.data as unknown as PiaListDbRow & { data: PIAFormValues };
+  const row = piaRes.data as unknown as PiaListDbRow & {
+    data: PIAFormValues;
+    certificate_number: string | null;
+  };
   const assessment = assessmentRes.data as unknown as AssessmentDbRow | null;
 
   let review: ReviewDbRow | null = null;
@@ -275,6 +292,7 @@ export async function getPIA(id: string): Promise<PIADetail | null> {
     review: review?.reviewed_result ?? null,
     levelJustification: review?.level_justification ?? null,
     finalizedAt: base.completedAt,
+    certificateNumber: row.certificate_number,
     assessmentId: assessment?.id ?? null,
     reviewId: review?.id ?? null,
   };
@@ -442,3 +460,17 @@ export async function assignPIAReviewer(piaId: string, reviewerId: string) {
   if (error) throw error;
 }
 
+//-----------------------------------------------------------
+// CERTIFICATE VERIFICATION (public)
+//-----------------------------------------------------------
+
+/** Callable without a session. The RPC returns only minimal fields. */
+export async function verifyCertificate(
+  certificateNumber: string
+): Promise<CertificateVerification | null> {
+  const { data, error } = await supabase.rpc('verify_certificate', {
+    p_number: certificateNumber,
+  });
+  if (error) throw error;
+  return (data as CertificateVerification[] | null)?.[0] ?? null;
+}

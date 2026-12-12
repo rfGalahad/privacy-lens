@@ -10,44 +10,41 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
+
 export type DialogIconTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger";
-export type DialogSize = "sm" | "md" | "lg" | "xl";
+// CHANGED: added "2xl" (720px, matches the reference design)
+export type DialogSize = "sm" | "md" | "lg" | "xl" | "2xl";
 
 export interface DialogProps {
-  /** Controls visibility. */
   open: boolean;
-  /** Called on Escape, overlay click, or the close button. */
   onClose: () => void;
-  /** Dialog heading. Also used as the accessible name. */
   title?: ReactNode;
-  /** Short supporting text under the title. Used as the accessible description. */
   description?: ReactNode;
-  /** Optional body content between the header and footer. */
   children?: ReactNode;
-  /** Footer content, typically action buttons. Right-aligned row on desktop, full-width stack on mobile. */
   footer?: ReactNode;
-  /** Max width. Default: "md". */
+  /** NEW: icon shown to the left of the title */
+  icon?: ReactNode;
+  /** NEW: actions rendered in the header, just before the close button */
+  headerActions?: ReactNode;
+  /** NEW: tall dialog with an edge-to-edge body (previews, iframes). Full-screen on phones. */
+  fill?: boolean;
   size?: DialogSize;
-  /**
-   * Use "alertdialog" for confirmations that need an explicit response
-   * (e.g. destructive actions). Default: "dialog".
-   */
   role?: "dialog" | "alertdialog";
-  /** Close when the overlay is clicked. Default: true. */
   closeOnOverlayClick?: boolean;
-  /** Close when Escape is pressed. Default: true. */
   closeOnEscape?: boolean;
-  /** Hide the built-in close button in the header. Default: false. */
   hideCloseButton?: boolean;
-  /** Element to focus when the dialog opens. Defaults to the dialog itself. */
   initialFocusRef?: RefObject<HTMLElement | null>;
-  /** Accessible name when no `title` is provided. */
   ariaLabel?: string;
-  /** Extra classes for the dialog surface. */
   className?: string;
-  /** Extra classes for the body. */
   bodyClassName?: string;
 }
+
+//-----------------------------------------------------------
+// STYLES
+//-----------------------------------------------------------
 
 const ANIMATION_MS = 200;
 
@@ -56,10 +53,15 @@ const SIZE_CLASS: Record<DialogSize, string> = {
   md: "sm:max-w-md",
   lg: "sm:max-w-lg",
   xl: "sm:max-w-2xl",
+  "2xl": "sm:max-w-[720px]",
 };
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
 
 export function Dialog({
   open,
@@ -68,6 +70,9 @@ export function Dialog({
   description,
   children,
   footer,
+  icon,
+  headerActions,
+  fill = false,
   size = "md",
   role = "dialog",
   closeOnOverlayClick = true,
@@ -78,17 +83,11 @@ export function Dialog({
   className = "",
   bodyClassName = "",
 }: DialogProps) {
-  // `mounted` keeps the dialog in the DOM while it animates out.
   const [mounted, setMounted] = useState(open);
-  // `entered` flips true a couple of frames after opening so the
-  // browser paints the starting state before the transition begins.
   const [entered, setEntered] = useState(false);
 
-  // Mount synchronously during render when opening (supported
-  // "adjust state while rendering" pattern, not an effect).
   if (open && !mounted) setMounted(true);
 
-  // Derived — closing starts the exit transition immediately.
   const visible = open && entered;
 
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -96,7 +95,7 @@ export function Dialog({
   const titleId = useId();
   const descriptionId = useId();
 
-  /* ── Enter transition: state is only set inside rAF callbacks ── */
+  /* ── Enter transition ── */
   useEffect(() => {
     if (!open) return;
     let raf2 = 0;
@@ -106,18 +105,18 @@ export function Dialog({
     return () => {
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
-      setEntered(false); // reset for the next open
+      setEntered(false);
     };
   }, [open]);
 
-  /* ── Exit: unmount after the transition finishes ─────────── */
+  /* ── Exit: unmount after the transition ── */
   useEffect(() => {
     if (open) return;
     const timer = window.setTimeout(() => setMounted(false), ANIMATION_MS);
     return () => window.clearTimeout(timer);
   }, [open]);
 
-  /* ── Focus management ────────────────────────────────────── */
+  /* ── Focus management ── */
   useEffect(() => {
     if (!open || !mounted) return;
 
@@ -129,11 +128,10 @@ export function Dialog({
       window.clearTimeout(id);
       previouslyFocused.current?.focus?.({ preventScroll: true });
     };
-    // Only re-run when opening/closing, not on every re-render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted]);
 
-  /* ── Lock page scroll while mounted ──────────────────────── */
+  /* ── Lock page scroll ── */
   useEffect(() => {
     if (!mounted) return;
     const previous = document.body.style.overflow;
@@ -143,7 +141,7 @@ export function Dialog({
     };
   }, [mounted]);
 
-  /* ── Escape key ──────────────────────────────────────────── */
+  /* ── Escape key ── */
   useEffect(() => {
     if (!open || !closeOnEscape) return;
     const onKey = (e: KeyboardEvent) => {
@@ -156,7 +154,7 @@ export function Dialog({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, closeOnEscape, onClose]);
 
-  /* ── Focus trap ──────────────────────────────────────────── */
+  /* ── Focus trap ── */
   const handleKeyDown = useCallback((e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "Tab" || !dialogRef.current) return;
 
@@ -188,20 +186,20 @@ export function Dialog({
   const hasHeaderText = Boolean(title || description);
   const hasBody = Boolean(children);
   const hasFooter = Boolean(footer);
-  // With no header to host it, the close button floats in the top-right corner.
   const floatingClose = !hideCloseButton && !hasHeaderText;
 
+  // CHANGED: compact close button (p-1, 18px icon) like the reference
   const closeButton = (
     <button
       type="button"
       onClick={onClose}
       aria-label="Close dialog"
       className={[
-        "grid size-9 shrink-0 cursor-pointer place-items-center rounded-md",
+        "grid shrink-0 cursor-pointer place-items-center rounded-md p-1",
         "text-text-secondary transition-colors",
         "hover:bg-hover hover:text-text-primary",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-        floatingClose ? "absolute right-3 top-3 z-10" : "-mr-2",
+        floatingClose ? "absolute right-3 top-3 z-10" : "",
       ].join(" ")}
     >
       <svg
@@ -221,8 +219,15 @@ export function Dialog({
   );
 
   return createPortal(
-    // Bottom sheet on small screens, centered modal from `sm` up.
-    <div className="fixed inset-0 z-60 flex items-end justify-center sm:items-center sm:p-4">
+    <div
+      className={[
+        "fixed inset-0 z-60 flex justify-center",
+        // CHANGED: fill mode is centered with 16px margin, edge-to-edge on phones
+        fill
+          ? "items-center p-4 max-[480px]:p-0"
+          : "items-end sm:items-center sm:p-4",
+      ].join(" ")}
+    >
       {/* Overlay */}
       <div
         aria-hidden="true"
@@ -235,7 +240,7 @@ export function Dialog({
         style={{ transitionDuration: `${ANIMATION_MS}ms` }}
       />
 
-      {/* Dialog */}
+      {/* DIALOG */}
       <div
         ref={dialogRef}
         role={role}
@@ -247,63 +252,86 @@ export function Dialog({
         onKeyDown={handleKeyDown}
         data-state={visible ? "open" : "closed"}
         className={[
-          "relative flex w-full max-h-[calc(100dvh-1rem)] flex-col overflow-hidden sm:max-h-[calc(100dvh-2rem)]",
-          "rounded-t-xl border border-border bg-surface-3 text-text-primary outline-none sm:rounded-md",
-          "max-sm:border-x-0 max-sm:border-b-0",
-          "shadow-[0_24px_64px_-16px_rgba(0,0,0,0.55)]",
+          "relative flex w-full flex-col overflow-hidden",
+          fill
+            ? [
+                "h-[90vh] max-h-225 rounded-md border border-border",
+                "max-[480px]:h-dvh max-[480px]:max-h-dvh max-[480px]:max-w-full",
+                "max-[480px]:rounded-none max-[480px]:border-0",
+              ].join(" ")
+            : [
+                "max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)]",
+                "rounded-t-md border border-border sm:rounded-md",
+                "max-sm:border-x-0 max-sm:border-b-0",
+              ].join(" "),
+          "bg-surface-3 text-text-primary outline-none",
+          "shadow-[0_24px_60px_rgba(0,0,0,0.5)]",
           SIZE_CLASS[size],
           "transition ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           visible
             ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-6 opacity-0 sm:translate-y-0 sm:scale-95",
+            : "translate-y-6 opacity-0 sm:translate-y-3",
           className,
         ].join(" ")}
         style={{ transitionDuration: `${ANIMATION_MS}ms` }}
       >
         {floatingClose && closeButton}
 
-        {/* Header */}
+        {/* HEADER */}
         {hasHeaderText && (
           <header
             className={[
-              "flex shrink-0 items-start gap-3.5 px-6 pt-5",
-              hasBody ? "border-b border-border pb-4" : "pb-5",
+              "flex shrink-0 items-center justify-between gap-3 px-5 py-4",
+              "bg-surface-2 border-b border-border-2",
             ].join(" ")}
           >
-            <div className="min-w-0 flex-1">
-              {title && (
-                // leading-9 matches the badge and close button height so all three share a baseline row.
-                <h2
-                  id={titleId}
-                  className="text-balance text-xl font-semibold leading-9 text-text-primary"
+            <div className="flex min-w-0 items-center gap-2">
+              {icon && (
+                <span
+                  aria-hidden="true"
+                  className="grid shrink-0 place-items-center text-text-primary [&>svg]:size-4.5"
                 >
-                  {title}
-                </h2>
+                  {icon}
+                </span>
               )}
-              {description && (
-                <p
-                  id={descriptionId}
-                  className={[
-                    "mt-2 text-pretty text-sm leading-relaxed text-text-secondary",
-                    title ? "-mt-0.5" : "pt-1.5",
-                  ].join(" ")}
-                >
-                  {description}
-                </p>
-              )}
+              <div className="min-w-0">
+                {title && (
+                  <h2
+                    id={titleId}
+                    className="truncate text-sm font-semibold text-text-primary"
+                  >
+                    {title}
+                  </h2>
+                )}
+                {description && (
+                  <p
+                    id={descriptionId}
+                    className="truncate text-xs text-text-secondary"
+                  >
+                    {description}
+                  </p>
+                )}
+              </div>
             </div>
 
-            {!hideCloseButton && closeButton}
+            <div className="flex shrink-0 items-center gap-2.5">
+              {headerActions}
+              {!hideCloseButton && closeButton}
+            </div>
           </header>
         )}
 
-        {/* Body */}
+        {/* BODY */}
         {hasBody && (
           <div
             className={[
-              "min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 text-sm leading-relaxed text-text-secondary",
-              hasHeaderText ? "pt-5" : floatingClose ? "pt-12" : "pt-6",
-              hasFooter ? "pb-5" : "pb-6",
+              fill
+                ? "min-h-0 flex-1 overflow-hidden bg-surface-2"
+                : [
+                    "min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 text-sm leading-relaxed text-text-secondary",
+                    hasHeaderText ? "pt-5" : floatingClose ? "pt-12" : "pt-6",
+                    hasFooter ? "pb-5" : "pb-6",
+                  ].join(" "),
               bodyClassName,
             ].join(" ")}
           >
@@ -311,14 +339,14 @@ export function Dialog({
           </div>
         )}
 
-        {/* Footer: stacked full-width buttons on mobile, right-aligned row on desktop */}
+        {/* FOOTER */}
         {hasFooter && (
           <footer
             className={[
               "flex shrink-0 flex-col-reverse gap-2 px-6 pt-4",
               "pb-[max(1rem,env(safe-area-inset-bottom))]",
-              "border-t border-border bg-surface-2",
-              "max-sm:[&>*]:w-full",
+              "border-t border-border-2 bg-surface-2",
+              "max-sm:*:w-full",
               "sm:flex-row sm:items-center sm:justify-end sm:gap-3",
             ].join(" ")}
           >

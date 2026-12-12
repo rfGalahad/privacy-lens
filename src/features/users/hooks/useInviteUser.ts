@@ -1,19 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  invitePrivacyLensUser,
-  privacyLensUsersQuery,
-  availableSubscribersQuery,
-} from '@/lib/supabase/users';
+import { useMutation  } from '@tanstack/react-query';
+import { inviteUser } from '@/lib/supabase/users';
+import { useInvalidateUsers } from './useInvalidateUsers';
 
 export const useInviteUser = (onSuccess?: () => void) => {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateUsers();
   return useMutation({
-    mutationFn: invitePrivacyLensUser,
+    mutationFn: inviteUser,
     onSuccess: async () => {
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: privacyLensUsersQuery.queryKey }),
-        qc.invalidateQueries({ queryKey: availableSubscribersQuery.queryKey }),
-      ]);
+      await invalidate();
       onSuccess?.();
     },
   });

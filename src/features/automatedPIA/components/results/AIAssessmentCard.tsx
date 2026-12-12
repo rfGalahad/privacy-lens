@@ -24,7 +24,7 @@ export const AIAssessmentCard = ({ analysis }: { analysis: PIAAnalysis }) => {
   return (
     <SectionCard 
       icon={Sparkles} 
-      title="AI Assessment" 
+      title="PDG Assessment" 
       actions={
         <Badge {...RISK_LEVEL_STYLES[aiLevel].badge} className="uppercase">
           {aiLevel}

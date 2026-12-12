@@ -1,10 +1,10 @@
 import { Badge } from '@/components/ui';
-import type { PrivacyLensUserRow } from '@/lib/supabase/users';
+import type { UserRow } from '@/lib/supabase/users';
 import { getPlan } from '../../subscription/constants/plans';
 import { getRole } from '../constants/roles';
 
 
-export const RoleBadges = ({ roles }: { roles: PrivacyLensUserRow['roles'] }) => {
+export const RoleBadges = ({ roles }: { roles: UserRow['roles'] }) => {
   
   if (roles.length === 0) return <>—</>;
 
@@ -22,7 +22,7 @@ export const RoleBadges = ({ roles }: { roles: PrivacyLensUserRow['roles'] }) =>
   );
 };
 
-export const PlanBadge = ({ plan }: { plan: PrivacyLensUserRow['plan'] }) => {
+export const PlanBadge = ({ plan }: { plan: UserRow['plan'] }) => {
   
   if (!plan) return <>—</>;
 

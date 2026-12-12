@@ -1,7 +1,12 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { UserCheck, UserPlus } from 'lucide-react';
+
 import { useAppForm } from '@/lib/form';
-import { availableSubscribersQuery, plansQuery } from '@/lib/supabase/users';
+import ToggleGroup, { type ToggleGroupOption } from '@/components/ui/ToggleGroup';
+import { availableSubscribersQuery } from '@/features/users';
+import { plansQuery } from '@/features/subscription';
+import { useToast } from '@/components/ui/Toast';
 
 //-----------------------------------------------------------
 // TYPES
@@ -14,7 +19,7 @@ export type AddUserMode = 'existing' | 'new';
 export interface AddUserFormValues {
   mode: AddUserMode;
   subscriberId: string;
-  planId: string;          // new
+  planId: string;          
   jobTitle: string;
   firstName: string;
   lastName: string;
@@ -23,16 +28,15 @@ export interface AddUserFormValues {
 
 interface AddUserContentProps {
   onSubmit: (values: AddUserFormValues) => void;
-  errorMessage?: string;
 }
 
 //-----------------------------------------------------------
 // CONSTANTS
 //-----------------------------------------------------------
 
-const MODE_OPTIONS = [
-  { value: 'existing', label: 'Existing subscriber' },
-  { value: 'new', label: 'New person' },
+const MODE_OPTIONS: ToggleGroupOption<AddUserMode>[] = [
+  { value: 'existing', label: 'Existing subscriber', icon: <UserCheck size={16} /> },
+  { value: 'new',      label: 'New person',          icon: <UserPlus size={16} />  },
 ];
 
 const required = (message: string) => ({ value }: { value: string }) =>
@@ -45,22 +49,22 @@ const validEmail = ({ value }: { value: string }) =>
 // CONTENT
 //-----------------------------------------------------------
 
-export const AddUserContent = ({ onSubmit, errorMessage }: AddUserContentProps) => {
+export const AddUserContent = ({ onSubmit }: AddUserContentProps) => {
 
-  const { data: subscribers, isPending, isError } = useQuery(availableSubscribersQuery);
-  const { data: plans, isPending: plansPending } = useQuery(plansQuery);
+  const toast = useToast();
 
-  const planOptions = useMemo(
-  () =>
-    (plans ?? []).map((p) => {
-      const service = Array.isArray(p.services) ? p.services[0] : p.services;
-      return {
-        value: String(p.plan_id),
-        label: `${p.plan_name}${service ? ` (${service.service_name})` : ''} — ${p.price}`,
-      };
-    }),
-  [plans],
-);
+  // FETCH ALL AVAILABLE SUBSCRIBERS WITHOUT PDG_PIA SUBSCRIPTION
+  const { 
+    data: subscribers, 
+    isPending, 
+    isError 
+  } = useQuery(availableSubscribersQuery);
+  
+  // FETCH ALL PDG_PIA PLANS
+  const { 
+    data: plans,       
+    isPending: plansPending 
+  } = useQuery(plansQuery());
 
   const subscriberOptions = useMemo(
     () =>
@@ -70,6 +74,21 @@ export const AddUserContent = ({ onSubmit, errorMessage }: AddUserContentProps) 
       })),
     [subscribers],
   );
+
+  const planOptions = useMemo(
+    () =>
+      (plans ?? []).map((p) => {
+        return {
+          value: String(p.plan_id),
+          label: `${p.plan_name} — ${p.price}`,
+        };
+      }),
+    [plans],
+  );
+
+  useEffect(() => {
+    if (isError) toast.error("Couldn't load subscribers.");
+  }, [isError, toast]);
 
   const form = useAppForm({
     defaultValues: {
@@ -95,9 +114,18 @@ export const AddUserContent = ({ onSubmit, errorMessage }: AddUserContentProps) 
       className="flex flex-col gap-4"
     >
       <form.AppField name="mode">
-        {(field) => <field.RadioGroup legend="Add" options={MODE_OPTIONS} layout="horizontal" />}
+        {(field) => (
+          <ToggleGroup
+            className="w-full"
+            ariaLabel="Add"
+            options={MODE_OPTIONS}
+            value={field.state.value}
+            onChange={field.handleChange}
+          />
+        )}
       </form.AppField>
 
+      {/* PLAN */}
       <form.Subscribe selector={(s) => s.values.mode}>
         {(mode) => (
           <form.AppField
@@ -126,6 +154,7 @@ export const AddUserContent = ({ onSubmit, errorMessage }: AddUserContentProps) 
         )}
       </form.Subscribe>
 
+      {/* SUBSCIRBER / NEW USER'S NAME */}
       <form.Subscribe selector={(s) => s.values.mode}>
         {(mode) =>
           mode === 'existing' ? (
@@ -157,12 +186,10 @@ export const AddUserContent = ({ onSubmit, errorMessage }: AddUserContentProps) 
         }
       </form.Subscribe>
 
+      {/* JOB TITLE */}
       <form.AppField name="jobTitle">
         {(field) => <field.TextField label="Job title" />}
       </form.AppField>
-
-      {isError && <p className="text-sm text-danger">Couldn't load subscribers.</p>}
-      {errorMessage && <p className="text-sm text-danger">{errorMessage}</p>}
     </form>
   );
 };

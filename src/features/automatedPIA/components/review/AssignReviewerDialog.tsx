@@ -1,3 +1,4 @@
+import { UserCheck } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { Dialog } from '@/components/ui/Dialog';
 import { useAssignReviewer } from '../../hooks/useAssignReviewer';
@@ -29,7 +30,6 @@ export const AssignReviewerDialog = ({
   currentReviewerId,
   currentReviewerName,
 }: Props) => {
-  
   const assign = useAssignReviewer({
     open,
     piaId,
@@ -44,17 +44,21 @@ export const AssignReviewerDialog = ({
       open={open}
       onClose={assign.close}
       closeOnOverlayClick={false}
+      icon={<UserCheck />}
       title={currentReviewerName ? 'Reassign reviewer' : 'Assign reviewer'}
-      description={
-        currentReviewerName
-          ? `Currently assigned to ${currentReviewerName}.`
-          : 'Choose who will review this PIA.'
-      }
       size="sm"
       footer={
         <>
-          <Button variant="text" label="Cancel" disabled={assign.isPending} onClick={assign.close} />
           <Button
+            size="sm"
+            variant="outlined"
+            label="Cancel"
+            disabled={assign.isPending}
+            onClick={assign.close}
+          />
+          <Button
+            size="sm"
+            color="accent"
             label={assign.isPending ? 'Assigning…' : 'Assign'}
             disabled={!assign.canSubmit}
             onClick={assign.submit}
@@ -62,6 +66,12 @@ export const AssignReviewerDialog = ({
         </>
       }
     >
+      {currentReviewerName && (
+        <p className="mb-3">
+          {`Currently assigned to ${currentReviewerName}.`}
+        </p>
+      )}
+      
       {assign.isLoading ? (
         <p className="text-text-muted">Loading reviewers…</p>
       ) : assign.isError ? (

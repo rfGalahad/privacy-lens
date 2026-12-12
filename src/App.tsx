@@ -1,24 +1,39 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import { LoginPage, SetupAccountPage, AuthProvider, RequireAuth } from "@/features/auth";
+import { 
+  LoginPage, 
+  SetupAccountPage, 
+  AuthProvider, 
+  RequireAuth,
+  RequireRole 
+} from "@/features/auth";
+import { 
+  AdminDashboardPage, 
+  AnalystDashboardPage, 
+  ReviewerDashboardPage 
+} from "@/features/dashboard";
+import { 
+  QuickStartPIAPage, 
+  ReviewQueuePage, 
+  PIAManagementPage, 
+  SubmissionReviewPage,
+  MyPIAsPage,
+  PIADetailsPage,
+  VerifyCertificatePage
+} from "@/features/automatedPIA";
 import { SubscribePage, RequireSubscription } from "@/features/subscription";
-import { QuickStartPIAPage, ReviewQueuePage } from "@/features/automatedPIA";
+import { ActivityLogPage, MyActivityPage } from "@/features/activityLog";
+import { SettingsPage } from "@/features/settings/";
+import { UserManagementPage } from "@/features/users";
 
 import { ToastProvider } from "@/components/ui/Toast";
-import { ThemeProvider } from "@/provider/theme/ThemeProvider";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import EmptyPage from "@/components/feedback/EmptyPage";
-import { PIAManagementPage } from "./features/automatedPIA/pages/PIAManagementPage";
-import { SubmissionReviewPage } from "./features/automatedPIA/pages/SubmissionReviewPage";
-import { MyPIAsPage } from "./features/automatedPIA/pages/MyPIAsPage";
-import { PIADetailPage } from "./features/automatedPIA/components/details/PIADetailPage";
-import { SettingsPage } from "./features/settings/pages/SettingsPage";
-import { applyMotion, readMotion } from "./provider/motion/motion";
-import { AdminDashboardPage, AnalystDashboardPage, ReviewerDashboardPage } from "./features/dashboard";
-import { ActivityLogPage, MyActivityPage } from "./features/activityLog";
-import { UserManagementPage } from "./features/users";
-import { RequireRole } from "./features/auth/RequireRole";
+import { ErrorPage } from "./components/feedback";
+
+import { ThemeProvider } from "@/provider/theme/ThemeProvider";
+import { applyMotion, readMotion } from "@/provider/motion/motion";
 
 
 const analystRoutes = (
@@ -26,7 +41,7 @@ const analystRoutes = (
     <Route path="dashboard" element={<AnalystDashboardPage />} />
     <Route path="my-pias" element={<MyPIAsPage />} />
     <Route path="pias/new" element={<QuickStartPIAPage />} />
-    <Route path="pias/:id" element={<PIADetailPage />} />
+    <Route path="pias/:id" element={<PIADetailsPage />} />
     <Route path="compliance" element={<EmptyPage />} />
     <Route path="risk-register" element={<EmptyPage />} />
     <Route path="reports" element={<EmptyPage />} />
@@ -45,7 +60,7 @@ const adminRoutes = (
     <Route path="users-roles" element={<UserManagementPage />} />
     <Route path="config" element={<EmptyPage />} />
     <Route path="tenants" element={<EmptyPage />} />
-    <Route path="integrations" element={<EmptyPage />} />
+    <Route path="integrations" element={<ErrorPage />} />
     <Route path="activity-log" element={<ActivityLogPage />} />
     <Route path="system-health" element={<EmptyPage />} />
     <Route path="settings" element={<SettingsPage />} />
@@ -75,7 +90,8 @@ export default function App() {
               {/* PUBLIC */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/setup-account" element={<SetupAccountPage />} />
-              <Route path="/auth/error" element={<SubscribePage />} /> {/* still needs fixing */}
+              <Route path="/auth/error" element={<ErrorPage />} />
+              <Route path="/verify/:certificateNumber" element={<VerifyCertificatePage />} />
 
               {/* AUTHENTICATED */}
               <Route element={<RequireAuth />}>

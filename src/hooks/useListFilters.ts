@@ -14,9 +14,7 @@ type FilterKey<F extends FilterValues> = Exclude<keyof F, 'search'>;
 interface UseListFiltersOptions<T, F extends FilterValues> {
   items: T[];
   defaultValues: F;
-  /** Text the search box matches against. Omit to disable search. */
   searchBy?: (item: T) => string;
-  /** One predicate per filter key. Only runs when that filter has a value. */
   match?: { [K in FilterKey<F>]?: (item: T, value: string) => boolean };
   sortBy?: (a: T, b: T) => number;
 }
@@ -60,5 +58,13 @@ export const useListFilters = <T, F extends FilterValues>({
 
   const reset = () => form.reset(defaultValues);
 
-  return { form, filters, items: filtered, isDirty, reset, total: items.length };
+  return { 
+    form, 
+    filters, 
+    items: 
+    filtered, 
+    isDirty, 
+    reset, 
+    total: items.length 
+  };
 };

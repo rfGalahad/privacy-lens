@@ -9,9 +9,9 @@ import {
   Badge,
   Button,
   SectionCard,
+  type BadgeColor
 } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import type { BadgeColor } from '@/components/ui/Badge';
 
 import type { ReviewGap, ReviewListProps } from '../../types/review';
 import { GAP_FIELDS } from '../../constants/reviewFields';

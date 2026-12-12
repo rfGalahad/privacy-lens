@@ -1,0 +1,1 @@
+export { UserDetailsPanel } from './UserDetailsPanel'; 

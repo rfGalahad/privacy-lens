@@ -8,7 +8,7 @@ const BrandLogo = () => {
       />
       <div className="flex flex-col leading-[1.2]">
         <span className="text-base font-bold text-text-primary tracking-[-0.01em]">
-          Privacy Lens
+          Privacy Impact Assessment
         </span>
         <span className="text-[0.7rem] text-text-muted tracking-[0.03em]">
           by Philippine Data Guardians

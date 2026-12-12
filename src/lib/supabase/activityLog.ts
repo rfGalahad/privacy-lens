@@ -68,7 +68,7 @@ type RecentActivityOptions = {
 // CONSTANTS
 //-----------------------------------------------------------
 
-const APPLICATION = 'privacy_lens';
+const APPLICATION = 'pdg_pia';
 
 const ACTIVITY_COLUMNS =
   'id, actor_id, actor_name, action, target_type, target_id, target_label, subject_user_id, description, created_at';

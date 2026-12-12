@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn';
 import type { PIAListRow, RiskLevel } from '@/lib/supabase/pia';
 import { RISK_LEVEL_STYLES } from '../../constants/riskLevel';
 
+
 type Layout = 'inline' | 'stacked';
 
 const Indicator = ({
@@ -37,10 +38,9 @@ export const RiskSummary = ({
   layout = 'stacked',
 }: {
   pia: PIAListRow;
-  /** "inline" for table cells, "stacked" for grid cards. */
   layout?: Layout;
 }) => {
-  // Admin decision made: the only filled, colored element
+  
   if (pia.finalLevel) {
     const { label, badge } = RISK_LEVEL_STYLES[pia.finalLevel];
 

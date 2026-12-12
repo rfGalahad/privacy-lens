@@ -2,6 +2,10 @@ import { Fragment } from "react"
 import { Link } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 
+//-----------------------------------------------------------
+// STYLES
+//-----------------------------------------------------------
+
 interface BreadcrumbItem {
   label: string
   href?: string // omit href for the current/last page
@@ -10,6 +14,10 @@ interface BreadcrumbItem {
 interface BreadcrumbsProps {
   items: BreadcrumbItem[]
 }
+
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
 
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (

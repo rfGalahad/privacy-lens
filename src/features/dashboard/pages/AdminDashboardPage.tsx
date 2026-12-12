@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Clock, Eye, AlertTriangle, CheckCircle2, Timer } from 'lucide-react';
+import { Clock, Eye, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 
 import {
@@ -79,7 +79,7 @@ export const AdminDashboardPage = () => {
       : `Nothing overdue · ${stats.pending} waiting to be picked up`;
 
   return (
-    <div className="mx-auto flex flex-col gap-8 py-6">
+    <div className="mx-auto flex flex-col gap-8">
       {/* HEADER */}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -98,42 +98,35 @@ export const AdminDashboardPage = () => {
         </a>
       </header>
 
-      {/* OVERVIEW: primary (needs attention) vs secondary (performance) */}
-      <section aria-label="Overview" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1.4fr))_repeat(2,minmax(0,1fr))]">
+      {/* OVERVIEW */}
+      <section
+        aria-label="Overview"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         <AdminStatCard
           label="Overdue"
           value={stats.overdue}
           icon={AlertTriangle}
           tone={stats.overdue > 0 ? 'danger' : 'neutral'}
-          description="Past their due date and not yet completed."
         />
         <AdminStatCard
           label="Pending"
           value={stats.pending}
           icon={Clock}
-          description="Submitted and waiting to be picked up."
         />
         <AdminStatCard
           label="In review"
           value={stats.inReview}
           icon={Eye}
-          description="Currently being reviewed by an admin."
         />
         <AdminStatCard
-          compact
           label="Completed (7d)"
           value={stats.completedThisWeek}
           icon={CheckCircle2}
         />
-        <AdminStatCard
-          compact
-          label="Avg turnaround"
-          value={stats.avgTurnaroundDays === null ? '—' : `${stats.avgTurnaroundDays.toFixed(1)}d`}
-          icon={Timer}
-        />
       </section>
 
-      {/* WORK: queue is the hero */}
+      {/* WORK */}
       <section aria-label="Work" className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-8">
           <QueueTable items={data.queue} />

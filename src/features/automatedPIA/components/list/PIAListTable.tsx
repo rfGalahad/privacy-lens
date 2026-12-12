@@ -1,21 +1,13 @@
-import type { CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { Eye, FilePenLine, UserPlus } from 'lucide-react';
 
-import { 
-  Badge, 
-  DataTable,
-  IconButton 
-} from '@/components/ui';
-import type { DataTableColumn } from '@/components/ui/DataTable';
-import type { PIAListRow } from '@/lib/supabase/pia';
+import { Badge, DataTable, IconButton, type DataTableColumn } from '@/components/ui';
+import { useAuth, useRolePath, type UserRole } from '@/features/auth';
 import { formatDate } from '@/utils/date';
-import { useMemo } from 'react';
-import { useRolePath } from '@/features/auth/hooks/useRolePath';
+import type { PIAListRow } from '@/lib/supabase/pia';
 
-import { RiskSummary } from './RiskSummary';
 import { getPIAStatus } from '../../constants/piaStatus';
-import { useAuth } from '@/features/auth';
-import type { UserRole } from '@/features/auth/roles';
+import { RiskSummary } from './RiskSummary';
 
 //-----------------------------------------------------------
 // TYPES

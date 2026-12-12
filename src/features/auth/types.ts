@@ -7,7 +7,7 @@ import type { UserRole } from "./roles";
 export interface User {
   id: string;
   subscriberId: string;
-  privacyLensUserId: string;
+  userId: string;
   email: string;
   name?: string;
   jobTitle?: string;

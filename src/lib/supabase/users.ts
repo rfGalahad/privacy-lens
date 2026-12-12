@@ -1,4 +1,3 @@
-import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client'; 
 import { getFullName, getInitials } from '@/utils/string';
 
@@ -7,17 +6,17 @@ import { getFullName, getInitials } from '@/utils/string';
 //-----------------------------------------------------------
 
 export type PlanName = 'basic' | 'professional';
-export type PrivacyLensRole = 'analyst' | 'reviewer';
+export type UserRole = 'analyst' | 'reviewer';
 
-export type PrivacyLensUserRow = {
-  userId: string;
+export type UserRow = {
+  userId: number;
   subscriberId: string;
   initials: string;
   fullName: string;
   email: string;
   contactNumber: string | null;
   jobTitle: string | null;
-  roles: PrivacyLensRole[];
+  roles: UserRole[];
   plan: PlanName | null;
   price: number | null;
   subscribedAt: string | null;
@@ -25,10 +24,10 @@ export type PrivacyLensUserRow = {
   updatedAt: string | null;
 };
 
-export interface AddPrivacyLensUserInput {
-  subscriberId: string;   // uuid
+export interface AddUserInput {
+  subscriberId: string;   
   jobTitle?: string;
-  roles?: PrivacyLensRole[];
+  roles?: UserRole[];
   planId?: string; 
 }
 
@@ -37,15 +36,23 @@ export interface InviteUserInput {
   lastName: string;
   email: string;
   jobTitle?: string;
-  roles?: PrivacyLensRole[];
-  planId: string;           // new, required for brand-new people
+  roles?: UserRole[];
+  planId: string;           
 }
 
-type PrivacyLensUserRecord = {
-  user_id: string;
+type SubscriptionRecord = {
+  started_at: string;
+  expires_at: string | null;
+  cancelled_at: string | null;
+  service: { service_name: string } | null;
+  plan: { plan_name: string; price: number } | null;
+};
+
+type UserRecord = {
+  user_id: number;          
   subscriber_id: string;
   job_title: string | null;
-  roles: { role: PrivacyLensRole }[]; 
+  roles: { role: UserRole }[];
   created_at: string;
   updated_at: string | null;
   subscriber: {
@@ -55,11 +62,7 @@ type PrivacyLensUserRecord = {
     suffix: string | null;
     email: string;
     contact_number: string | null;
-    subscriptions: {
-      started_at: string;
-      service: { service_name: string } | null;
-      plan: { plan_name: string; price: number } | null;
-    }[];
+    subscriptions: SubscriptionRecord[];
   } | null;
 };
 
@@ -67,12 +70,26 @@ type PrivacyLensUserRecord = {
 // FUNCTIONS
 //-----------------------------------------------------------
 
-const SERVICE_NAME = 'privacy_lens';
+const SERVICE_NAME = 'pdg_pia';
 
-const toPrivacyLensUserRow  = (row: PrivacyLensUserRecord): PrivacyLensUserRow => {
+const pickCurrentSubscription = (subs: SubscriptionRecord[] = []) => {
+  const now = Date.now();
+
+  const forService = subs
+    .filter((x) => x.service?.service_name === SERVICE_NAME)
+    .sort((a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime());
+
+  const isActive = (x: SubscriptionRecord) =>
+    !x.cancelled_at && (!x.expires_at || new Date(x.expires_at).getTime() > now);
+
+  // newest active subscription, else fall back to the newest one so the row still shows something
+  return forService.find(isActive) ?? forService[0];
+};
+
+const toUserRow  = (row: UserRecord): UserRow => {
   
   const s = row.subscriber;
-  const sub = s?.subscriptions.find((x) => x.service?.service_name === SERVICE_NAME);
+  const sub = pickCurrentSubscription(s?.subscriptions);
 
   return {
     userId: row.user_id,
@@ -98,57 +115,31 @@ const toPrivacyLensUserRow  = (row: PrivacyLensUserRecord): PrivacyLensUserRow =
   };
 };
 
-export const plansQuery = queryOptions({
-  queryKey: ['plans'],
-  queryFn: async () => {
-    const { data, error } = await supabase
-      .from('plans')
-      .select('plan_id, plan_name, price, services(service_name)')
-      .order('price');
-    if (error) throw error;
-    return data;
-  },
-});
-
-export async function invitePrivacyLensUser(input: InviteUserInput) {
-  const { data, error } = await supabase.functions.invoke('create-privacy-lens-user', { body: input });
+export async function inviteUser(input: InviteUserInput) {
+  const { data, error } = await supabase.functions.invoke('create-pdg-pia-user', { body: input });
   if (error) throw error;
   return data.userId as number;
 }
 
-export async function addPrivacyLensUser({
+export async function addUser({
   subscriberId,
   jobTitle,
   roles = ['analyst'],
   planId
-}: AddPrivacyLensUserInput) {
-  const { data, error } = await supabase.rpc('add_privacy_lens_user', {
+}: AddUserInput) {
+  const { data, error } = await supabase.rpc('add_pdg_pia_user', {
     p_subscriber_id: subscriberId,
     p_job_title: jobTitle ?? null,
     p_roles: roles,
-    p_plan_id: planId ?? null,   // new
+    p_plan_id: planId ?? null,
   });
   if (error) throw error;
   return data as number;
 }
 
-// Subscribers who aren't Privacy Lens users yet (for the picker)
-export const availableSubscribersQuery = queryOptions({
-  queryKey: ['subscribers', 'available'],
-  queryFn: async () => {
-    const { data, error } = await supabase
-      .from('subscribers')
-      .select('subscriber_id, first_name, last_name, email, privacy_lens_users!left(user_id)')
-      .is('privacy_lens_users', null)
-      .order('last_name');
-    if (error) throw error;
-    return data;
-  },
-});
-
-export const fetchPrivacyLensUsers = async (): Promise<PrivacyLensUserRow[]> => {
+export const fetchUsers = async (): Promise<UserRow[]> => {
   const { data, error } = await supabase
-    .from('privacy_lens_users')
+    .from('pdg_pia_users')
     .select(`
       user_id,
       subscriber_id,
@@ -164,26 +155,31 @@ export const fetchPrivacyLensUsers = async (): Promise<PrivacyLensUserRow[]> => 
         contact_number,
         subscriptions (
           started_at,
+          expires_at,
+          cancelled_at,
           service:services ( service_name ),
           plan:plans ( plan_name, price )
         )
       ),
-      roles:privacy_lens_user_roles ( role )
+      roles:pdg_pia_user_roles ( role )
     `)
     .order('created_at', { ascending: false })
-    .returns<PrivacyLensUserRecord[]>();
+    .returns<UserRecord[]>();
   
   if (error) throw error;
   
-  return (data ?? []).map(toPrivacyLensUserRow );
+  return (data ?? []).map(toUserRow );
 };
 
-export const deletePrivacyLensUsers = async (userIds: number[]): Promise<void> => {
+export const deleteUser = (userId: number): Promise<void> =>
+  deleteUsers([userId]);
+
+export const deleteUsers = async (userIds: number[]): Promise<void> => {
   const ids = [...new Set(userIds)];
   if (ids.length === 0) return;
 
   const { data, error } = await supabase
-    .from('privacy_lens_users')
+    .from('pdg_pia_users')
     .delete()
     .in('user_id', ids)
     .select('user_id');
@@ -204,10 +200,4 @@ export const deletePrivacyLensUsers = async (userIds: number[]): Promise<void> =
   }
 };
 
-export const deletePrivacyLensUser = (userId: number): Promise<void> =>
-  deletePrivacyLensUsers([userId]);
 
-export const privacyLensUsersQuery = queryOptions({
-  queryKey: ['privacy-lens-users'],
-  queryFn: fetchPrivacyLensUsers,
-});

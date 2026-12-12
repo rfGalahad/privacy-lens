@@ -3,6 +3,6 @@ import { fetchActivityLog } from '@/lib/supabase/activityLog';
 
 export const useActivityLog = (limit?: number) =>
   useQuery({
-    queryKey: ['activityLog', 'privacy_lens', 'all', limit],
+    queryKey: ['activityLog', 'pdg_pia', 'all', limit],
     queryFn: () => fetchActivityLog(limit),
   });

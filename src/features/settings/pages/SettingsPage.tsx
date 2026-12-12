@@ -1,9 +1,12 @@
 import { useState, type CSSProperties } from 'react';
-import { Bell, CreditCard, Palette, Shield, TriangleAlert, User, type LucideIcon } from 'lucide-react';
+import { CreditCard, Palette, Shield, TriangleAlert, User, type LucideIcon } from 'lucide-react';
+
+import { useAuth } from '@/features/auth';
+import type { UserRole } from '@/features/auth/roles';
 
 import { AccountSection } from '../components/AccountSection';
 import { AppearanceSection } from '../components/AppearanceSection';
-import { NotificationsSection } from '../components/NotificationsSection';
+//import { NotificationsSection } from '../components/NotificationsSection';
 import { ProfileSection } from '../components/ProfileSection';
 import { SecuritySection } from '../components/SecuritySection';
 import { SubscriptionSection } from '../components/SubscriptionSection';
@@ -17,6 +20,8 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   Component: React.ComponentType;
+  // If set, only these roles can see the section. Omit for all roles.
+  roles?: UserRole[];
 };
 
 //-----------------------------------------------------------
@@ -25,9 +30,9 @@ type NavItem = {
 
 const SECTIONS: NavItem[] = [
   { id: 'profile', label: 'Profile', icon: User, Component: ProfileSection },
-  { id: 'subscription', label: 'Subscription', icon: CreditCard, Component: SubscriptionSection },
+  { id: 'subscription', label: 'Subscription', icon: CreditCard, Component: SubscriptionSection, roles: ['analyst'] },
   { id: 'appearance', label: 'Appearance', icon: Palette, Component: AppearanceSection },
-  { id: 'notifications', label: 'Notifications', icon: Bell, Component: NotificationsSection },
+  //{ id: 'notifications', label: 'Notifications', icon: Bell, Component: NotificationsSection },
   { id: 'security', label: 'Security', icon: Shield, Component: SecuritySection },
   { id: 'account', label: 'Account', icon: TriangleAlert, Component: AccountSection },
 ];
@@ -36,12 +41,14 @@ const SECTIONS: NavItem[] = [
 // HELPERS
 //-----------------------------------------------------------
 
-const isValidId = (id: string) => SECTIONS.some((s) => s.id === id);
+const getVisibleSections = (role: UserRole | null) =>
+  SECTIONS.filter((s) => !s.roles || (role !== null && s.roles.includes(role)));
 
-// Restore the section from the URL (#security) so refresh and shared links work
-const getInitialSection = () => {
+// Restore the section from the URL (#security) so refresh and shared links work.
+// Falls back to the first visible section if the hash is missing or not allowed for this role.
+const getInitialSection = (sections: NavItem[]) => {
   const hash = window.location.hash.slice(1);
-  return isValidId(hash) ? hash : SECTIONS[0].id;
+  return sections.some((s) => s.id === hash) ? hash : sections[0].id;
 };
 
 //-----------------------------------------------------------
@@ -49,8 +56,15 @@ const getInitialSection = () => {
 //-----------------------------------------------------------
 
 export const SettingsPage = () => {
-  
-  const [active, setActive] = useState(getInitialSection);
+  const { user } = useAuth();
+  const role = user?.activeRole ?? null;
+
+  const sections = getVisibleSections(role);
+
+  const [active, setActive] = useState(() => getInitialSection(sections));
+
+  // Safety net: if the role changes (e.g. role switch) and the active tab is no longer visible
+  const activeId = sections.some((s) => s.id === active) ? active : sections[0].id;
 
   const select = (id: string) => {
     setActive(id);
@@ -73,8 +87,8 @@ export const SettingsPage = () => {
           }
           style={{ '--enter-delay': '60ms' } as CSSProperties}
         >
-          {SECTIONS.map(({ id, label, icon: Icon }) => {
-            const isActive = active === id;
+          {sections.map(({ id, label, icon: Icon }) => {
+            const isActive = activeId === id;
             return (
               <button
                 key={id}
@@ -97,9 +111,9 @@ export const SettingsPage = () => {
         </nav>
 
         <div className="min-w-0 flex-1">
-          {SECTIONS.map(({ id, Component }) => (
+          {sections.map(({ id, Component }) => (
             // Hidden, not unmounted, so unsaved form drafts survive tab switches
-            <div key={id} hidden={active !== id} className="enter-row">
+            <div key={id} hidden={activeId !== id} className="enter-row">
               <Component />
             </div>
           ))}

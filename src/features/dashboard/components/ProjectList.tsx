@@ -85,6 +85,7 @@ export const ProjectList = ({
       ) : (
         <ItemGroup variant="cards">
           {visible.map(({ pia, kind, needsAttention, message }, index) => {
+            
             const {
               label: piaStatusLabel,
               color: piaStatusColor,
@@ -147,7 +148,12 @@ export const ProjectList = ({
                 </ItemContent>
 
                 <ItemActions>
-                  <Badge size="md" variant="outline" color={piaStatusColor} leftIcon={<PIAStatusIcon />}>
+                  <Badge 
+                    size="md" 
+                    variant="outline" 
+                    color={piaStatusColor} 
+                    leftIcon={<PIAStatusIcon />}
+                  >
                     {piaStatusLabel}
                   </Badge>
                 </ItemActions>

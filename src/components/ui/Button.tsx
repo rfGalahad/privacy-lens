@@ -109,7 +109,7 @@ const colorStyles: Record<ButtonVariant, Record<ButtonColor, string>> = {
 };
 
 //-----------------------------------------------------------
-// MAIN COMPONENT
+// COMPONENT
 //-----------------------------------------------------------
 
 export const Button = ({

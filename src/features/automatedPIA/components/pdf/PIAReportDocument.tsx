@@ -17,31 +17,94 @@ const BREAKDOWN_LABELS = [
   ['mitigation', 'Mitigation credit'],
 ] as const;
 
+const INK = '#1a1a1a';
+const MUTED = '#666666';
+const HAIRLINE = '#dcdcdc';
+
 const styles = StyleSheet.create({
-  page: { padding: 40, paddingBottom: 56, fontSize: 10, fontFamily: 'Helvetica', color: '#1a1a1a' },
-  title: { fontSize: 18, fontFamily: 'Helvetica-Bold', marginBottom: 4 },
-  subtitle: { color: '#555', marginBottom: 12 },
-  h2: { fontSize: 13, fontFamily: 'Helvetica-Bold', marginTop: 18, marginBottom: 6 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  box: { border: '0.5pt solid #bbb', padding: 10, marginBottom: 8 },
-  item: { marginBottom: 8, paddingBottom: 6, borderBottom: '0.5pt solid #ddd' },
-  itemTitle: { fontFamily: 'Helvetica-Bold', marginBottom: 2 },
-  muted: { color: '#666' },
-  tag: { color: '#555', fontSize: 8 },
-  signGrid: { flexDirection: 'row', gap: 12, marginTop: 6 },
-  signCell: { flex: 1, borderTop: '0.5pt solid #333', paddingTop: 4 },
-  footer: { position: 'absolute', bottom: 24, left: 40, right: 40, fontSize: 8, color: '#777',
-    flexDirection: 'row', justifyContent: 'space-between' },
+  page: {
+    paddingTop: 48, paddingHorizontal: 48, paddingBottom: 64,
+    fontSize: 9.5, fontFamily: 'Helvetica', color: INK, lineHeight: 1.45,
+  },
+
+  // Header
+  eyebrow: { fontSize: 7.5, letterSpacing: 1.6, textTransform: 'uppercase', color: MUTED },
+  title: { fontSize: 22, fontFamily: 'Helvetica-Bold', marginTop: 6 },
+  metaGrid: {
+    flexDirection: 'row', marginTop: 16, paddingVertical: 10,
+    borderTop: `0.5pt solid ${HAIRLINE}`, borderBottom: `0.5pt solid ${HAIRLINE}`,
+  },
+  metaCell: { flex: 1, paddingRight: 8 },
+  label: { fontSize: 7, letterSpacing: 1, textTransform: 'uppercase', color: MUTED },
+  metaValue: { fontSize: 9.5, marginTop: 3 },
+
+  // Section
+  section: { marginTop: 22 },
+  h2: {
+    fontSize: 8, letterSpacing: 1.4, textTransform: 'uppercase', fontFamily: 'Helvetica-Bold',
+    paddingBottom: 5, marginBottom: 8, borderBottom: `0.5pt solid ${INK}`,
+  },
+
+  // Result
+  resultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  resultLevel: { fontSize: 20, fontFamily: 'Helvetica-Bold', marginTop: 3 },
+  resultMeta: { color: MUTED, textAlign: 'right' },
+  justification: { color: MUTED, marginTop: 8 },
+
+  // Breakdown
+  breakdownRow: { flexDirection: 'row', marginTop: 12 },
+  breakdownCell: { flex: 1, paddingRight: 8 },
+  breakdownValue: { fontSize: 12, fontFamily: 'Helvetica-Bold', marginTop: 3 },
+
+  // Items
+  item: { paddingVertical: 7, borderBottom: `0.5pt solid ${HAIRLINE}` },
+  itemHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  itemTitle: { flex: 1, fontFamily: 'Helvetica-Bold' },
+  itemLevel: { fontSize: 7, letterSpacing: 1, textTransform: 'uppercase', fontFamily: 'Helvetica-Bold' },
+  itemBody: { color: MUTED, marginTop: 2 },
+  itemMeta: { fontSize: 8, color: MUTED, marginTop: 3 },
+
+  // Sign-off
+  signGrid: { flexDirection: 'row', gap: 24, marginTop: 4 },
+  signCell: { flex: 1 },
+  signSpace: { height: 44, borderBottom: `0.5pt solid ${INK}` },
+  signName: { fontFamily: 'Helvetica-Bold', marginTop: 5 },
+  signDate: { marginTop: 14, color: MUTED, fontSize: 8 },
+
+  note: { marginTop: 18, fontSize: 8, color: MUTED },
+
+  footer: {
+    position: 'absolute', bottom: 28, left: 48, right: 48,
+    paddingTop: 6, borderTop: `0.5pt solid ${HAIRLINE}`,
+    flexDirection: 'row', justifyContent: 'space-between', fontSize: 7.5, color: MUTED,
+  },
 });
+
+type Reviewable = { decision: string; source: string };
 
 const visible = <T extends { decision: string }>(items: T[]) =>
   items.filter((item) => item.decision !== 'rejected');
 
-const tagFor = (item: { source: string; decision: string }) =>
+const origin = (item: Reviewable) =>
   item.source === 'analyst' ? 'Added by analyst' : item.decision === 'edited' ? 'Edited by analyst' : '';
 
-const Tag = ({ item }: { item: { source: string; decision: string } }) =>
-  tagFor(item) ? <Text style={styles.tag}>{tagFor(item)}</Text> : null;
+const meta = (...parts: (string | undefined | false)[]) => parts.filter(Boolean).join('  ·  ');
+
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <View style={styles.section}>
+    <Text style={styles.h2} minPresenceAhead={60}>{title}</Text>
+    {children}
+  </View>
+);
+
+const Field = ({ label, children }: { label: string; children: string }) => (
+  <View style={styles.metaCell}>
+    <Text style={styles.label}>{label}</Text>
+    <Text style={styles.metaValue}>{children}</Text>
+  </View>
+);
+
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 export const PIAReportDocument = ({ data }: { data: PIAReportData }) => {
   const risks = visible(data.review.risks).sort(
@@ -56,92 +119,128 @@ export const PIAReportDocument = ({ data }: { data: PIAReportData }) => {
   return (
     <Document title={`PIA - ${data.projectName}`} author={signOffs.reviewedBy.name}>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.title}>Privacy Impact Assessment</Text>
-        <Text style={styles.subtitle}>
-          {data.projectName} · {data.department} · Assessed {data.dateOfAssessment} · Officer: {data.responsibleOfficerName}
-        </Text>
+        {/* HEADER */}
+        <Text style={styles.eyebrow}>Privacy Impact Assessment</Text>
+        <Text style={styles.title}>{data.projectName}</Text>
 
-        {/* Final result */}
-        <View style={styles.box}>
-          <View style={styles.row}>
-            <Text style={{ fontSize: 13, fontFamily: 'Helvetica-Bold', color: LEVEL_COLORS[data.finalLevel] }}>
-              Final risk level: {data.finalLevel.toUpperCase()}
-            </Text>
-            <Text style={styles.muted}>
-              Computed {data.computed.score}/100 ({data.computed.level}) · AI: {data.aiLevel}
-            </Text>
-          </View>
-          {data.levelJustification ? (
-            <Text style={[styles.muted, { marginTop: 4 }]}>Analyst justification: {data.levelJustification}</Text>
-          ) : null}
+        <View style={styles.metaGrid}>
+          <Field label="Department">{data.department}</Field>
+          <Field label="Responsible officer">{data.responsibleOfficerName}</Field>
+          <Field label="Assessed">{data.dateOfAssessment}</Field>
+          <Field label="Finalized">{data.finalizedAt}</Field>
         </View>
 
-        <Text style={styles.h2}>Score breakdown (rules-based)</Text>
-        {BREAKDOWN_LABELS.map(([key, label]) => (
-          <View key={key} style={styles.row}>
-            <Text>{label}</Text>
-            <Text>{data.computed.breakdown[key] > 0 ? `+${data.computed.breakdown[key]}` : data.computed.breakdown[key]}</Text>
-          </View>
-        ))}
-
-        <Text style={styles.h2}>Summary</Text>
-        <Text>{data.review.summary}</Text>
-
-        <Text style={styles.h2}>Risks ({risks.length})</Text>
-        {risks.map((risk) => (
-          <View key={risk.id} style={styles.item} wrap={false}>
-            <Text style={styles.itemTitle}>
-              {risk.risk} <Text style={{ color: LEVEL_COLORS[risk.level] }}>[{risk.level}]</Text>
+        {/* RESULT */}
+        <Section title="Result">
+          <View style={styles.resultRow} wrap={false}>
+            <View>
+              <Text style={styles.label}>Final risk level</Text>
+              <Text style={[styles.resultLevel, { color: LEVEL_COLORS[data.finalLevel] }]}>
+                {data.finalLevel.toUpperCase()}
+              </Text>
+            </View>
+            <Text style={styles.resultMeta}>
+              Computed score {data.computed.score}/100 ({data.computed.level}){'\n'}
+              AI suggestion: {data.aiLevel}
             </Text>
-            <Text style={styles.muted}>{risk.justification}</Text>
-            <Text style={styles.tag}>
-              {risk.section} · Likelihood: {risk.likelihood} · Impact: {risk.impact}
-            </Text>
-            <Tag item={risk} />
           </View>
-        ))}
 
-        <Text style={styles.h2}>Gaps ({gaps.length})</Text>
-        {gaps.map((gap) => (
-          <View key={gap.id} style={styles.item} wrap={false}>
-            <Text><Text style={styles.itemTitle}>{gap.section}: </Text>{gap.issue}</Text>
-            <Tag item={gap} />
+          {data.levelJustification ? (
+            <Text style={styles.justification}>{data.levelJustification}</Text>
+          ) : null}
+
+          <View style={styles.breakdownRow} wrap={false}>
+            {BREAKDOWN_LABELS.map(([key, label]) => (
+              <View key={key} style={styles.breakdownCell}>
+                <Text style={styles.label}>{label}</Text>
+                <Text style={styles.breakdownValue}>{signed(data.computed.breakdown[key])}</Text>
+              </View>
+            ))}
           </View>
-        ))}
+        </Section>
 
-        <Text style={styles.h2}>Recommendations ({recommendations.length})</Text>
-        {recommendations.map((rec, index) => (
-          <View key={rec.id} style={styles.item} wrap={false}>
-            <Text style={styles.itemTitle}>{index + 1}. {rec.action}</Text>
-            <Text style={styles.tag}>
-              Priority: {rec.priority} · Effort: {rec.effort} · Addresses: {rec.relatedRisk}
-            </Text>
-            <Tag item={rec} />
-          </View>
-        ))}
+        {/* SUMMARY */}
+        <Section title="Summary">
+          <Text>{data.review.summary}</Text>
+        </Section>
 
-        <Text style={styles.h2}>Approval and sign-off</Text>
-        <View style={styles.signGrid} wrap={false}>
-          {([
-            ['Prepared by', signOffs.preparedBy],
-            ['Reviewed by (DPO)', signOffs.reviewedBy],
-            ['Approved by', signOffs.approvedBy],
-          ] as const).map(([label, person]) => (
-            <View key={label} style={styles.signCell}>
-              <Text style={styles.muted}>{label}</Text>
-              <Text style={styles.itemTitle}>{person.name}</Text>
-              <Text>{person.signature}</Text>
-              <Text style={styles.muted}>{person.date}</Text>
+        {/* RISKS */}
+        <Section title={`Risks (${risks.length})`}>
+          {risks.map((risk) => (
+            <View key={risk.id} style={styles.item} wrap={false}>
+              <View style={styles.itemHead}>
+                <Text style={styles.itemTitle}>{risk.risk}</Text>
+                <Text style={[styles.itemLevel, { color: LEVEL_COLORS[risk.level] }]}>{risk.level}</Text>
+              </View>
+              <Text style={styles.itemBody}>{risk.justification}</Text>
+              <Text style={styles.itemMeta}>
+                {meta(
+                  risk.section,
+                  `Likelihood ${risk.likelihood}`,
+                  `Impact ${risk.impact}`,
+                  origin(risk),
+                )}
+              </Text>
             </View>
           ))}
+        </Section>
+
+        {/* GAPS */}
+        <Section title={`Gaps (${gaps.length})`}>
+          {gaps.map((gap) => (
+            <View key={gap.id} style={styles.item} wrap={false}>
+              <Text>
+                <Text style={{ fontFamily: 'Helvetica-Bold' }}>{gap.section}  </Text>
+                {gap.issue}
+              </Text>
+              {origin(gap) ? <Text style={styles.itemMeta}>{origin(gap)}</Text> : null}
+            </View>
+          ))}
+        </Section>
+
+        {/* RECOMMENDATIONS */}
+        <Section title={`Recommendations (${recommendations.length})`}>
+          {recommendations.map((rec, index) => (
+            <View key={rec.id} style={styles.item} wrap={false}>
+              <Text style={{ fontFamily: 'Helvetica-Bold' }}>{index + 1}. {rec.action}</Text>
+              <Text style={styles.itemMeta}>
+                {meta(
+                  `Priority ${rec.priority}`,
+                  `Effort ${rec.effort}`,
+                  `Addresses ${rec.relatedRisk}`,
+                  origin(rec),
+                )}
+              </Text>
+            </View>
+          ))}
+        </Section>
+
+        {/* SIGN-OFF */}
+        <View wrap={false}>
+          <Section title="Approval and sign-off">
+            <View style={styles.signGrid}>
+              {([
+                ['Prepared by', signOffs.preparedBy.name],
+                ['Reviewed by (DPO)', signOffs.reviewedBy.name],
+                ['Approved by', signOffs.approvedBy.name],
+              ] as const).map(([label, name]) => (
+                <View key={label} style={styles.signCell}>
+                  <View style={styles.signSpace} />
+                  <Text style={styles.signName}>{name}</Text>
+                  <Text style={styles.label}>{label}</Text>
+                  <Text style={styles.signDate}>Date: ____ / ____ / ________</Text>
+                </View>
+              ))}
+            </View>
+          </Section>
         </View>
 
-        <Text style={[styles.muted, { marginTop: 16 }]}>
-          Drafted with AI assistance. Each finding was reviewed, edited or rejected by an analyst and finalized on {data.finalizedAt}.
+        <Text style={styles.note}>
+          Drafted with AI assistance. Each finding was reviewed, edited or rejected by Philippine Data Guardians.
         </Text>
 
         <View style={styles.footer} fixed>
-          <Text>PIA · {data.projectName}</Text>
+          <Text>Privacy Impact Assessment · {data.projectName}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>
       </Page>

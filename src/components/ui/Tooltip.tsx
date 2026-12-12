@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 // TYPES
 //-----------------------------------------------------------
 
-export type TooltipSide = "top" | "bottom";
+export type TooltipSide = "top" | "bottom" | "left" | "right";
 
 export interface TooltipProps {
   /** Tooltip content. */
@@ -46,16 +46,12 @@ export const Tooltip = ({
   className = "",
   children,
 }: TooltipProps) => {
+
   const anchorRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-
-  const show = (ms: number) => {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setOpen(true), ms);
-  };
 
   const hide = useCallback(() => {
     window.clearTimeout(timer.current);
@@ -69,12 +65,32 @@ export const Tooltip = ({
     const a = anchorRef.current.getBoundingClientRect();
     const t = tipRef.current.getBoundingClientRect();
 
-    const center = a.left + a.width / 2;
-    const left = Math.min(
-      Math.max(center - t.width / 2, EDGE),
-      window.innerWidth - t.width - EDGE,
-    );
-    const top = side === "top" ? a.top - t.height - GAP : a.bottom + GAP;
+    const clampX = (x: number) =>
+      Math.min(Math.max(x, EDGE), window.innerWidth - t.width - EDGE);
+    const clampY = (y: number) =>
+      Math.min(Math.max(y, EDGE), window.innerHeight - t.height - EDGE);
+
+    let top: number;
+    let left: number;
+
+    switch (side) {
+      case "top":
+        top = a.top - t.height - GAP;
+        left = clampX(a.left + a.width / 2 - t.width / 2);
+        break;
+      case "bottom":
+        top = a.bottom + GAP;
+        left = clampX(a.left + a.width / 2 - t.width / 2);
+        break;
+      case "left":
+        top = clampY(a.top + a.height / 2 - t.height / 2);
+        left = a.left - t.width - GAP;
+        break;
+      case "right":
+        top = clampY(a.top + a.height / 2 - t.height / 2);
+        left = a.right + GAP;
+        break;
+    }
 
     setPos({ top, left });
   }, [open, side, content]);
@@ -92,7 +108,11 @@ export const Tooltip = ({
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  if (disabled) return <>{children}</>;
+  const show = (ms: number) => {
+    if (disabled) return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(true), ms);
+  };
 
   return (
     <span

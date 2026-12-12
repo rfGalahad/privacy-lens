@@ -18,7 +18,7 @@ export interface StatusBadgeConfig {
   icon: LucideIcon;
 }
 
-const FALLBACK_STATUS: StatusBadgeConfig = {
+const FALLBACK_PIA_STATUS: StatusBadgeConfig = {
   label: 'Unknown',
   color: 'neutral',
   icon: Circle,
@@ -33,7 +33,12 @@ export const PIA_STATUS_STYLES: Record<PIAStatus, StatusBadgeConfig> = {
   deleted:          { label: 'Deleted',        color: 'danger',  icon: Trash2       },
 };
 
+export const PIA_STATUS_OPTIONS = (['pending_review', 'in_review'] as const).map((value) => ({
+  value,
+  label: PIA_STATUS_STYLES[value].label,
+}));
+
 export const getPIAStatus = (status: string | null | undefined): StatusBadgeConfig => {
-  if (!status) return FALLBACK_STATUS;
-  return PIA_STATUS_STYLES[status as PIAStatus] ?? { ...FALLBACK_STATUS, label: status };
+  if (!status) return FALLBACK_PIA_STATUS;
+  return PIA_STATUS_STYLES[status as PIAStatus] ?? { ...FALLBACK_PIA_STATUS, label: status };
 };

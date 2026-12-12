@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Microscope, ClipboardCheck, Circle } from 'lucide-react';
 import type { BadgeColor } from '@/components/ui/Badge';
-import type { PrivacyLensRole } from '@/lib/supabase/users';
+import type { UserRole } from '@/lib/supabase/users';
 
 export interface RoleBadgeConfig {
   label: string;
@@ -15,12 +15,12 @@ const FALLBACK_ROLE: RoleBadgeConfig = {
   icon: Circle,
 };
 
-export const ROLE_STYLES: Record<PrivacyLensRole, RoleBadgeConfig> = {
+export const ROLE_STYLES: Record<UserRole, RoleBadgeConfig> = {
   analyst:  { label: 'Analyst',  color: 'info',    icon: Microscope     },
   reviewer: { label: 'Reviewer', color: 'warning', icon: ClipboardCheck },
 };
 
-export const ROLE_ORDER: PrivacyLensRole[] = ['analyst', 'reviewer'];
+export const ROLE_ORDER: UserRole[] = ['analyst', 'reviewer'];
 
 export const ROLE_OPTIONS = ROLE_ORDER.map((value) => ({
   value,
@@ -29,5 +29,5 @@ export const ROLE_OPTIONS = ROLE_ORDER.map((value) => ({
 
 export const getRole = (role: string | null | undefined): RoleBadgeConfig => {
   if (!role) return FALLBACK_ROLE;
-  return ROLE_STYLES[role as PrivacyLensRole] ?? { ...FALLBACK_ROLE, label: role };
+  return ROLE_STYLES[role as UserRole] ?? { ...FALLBACK_ROLE, label: role };
 };

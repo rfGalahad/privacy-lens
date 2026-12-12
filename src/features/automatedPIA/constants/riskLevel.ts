@@ -1,4 +1,4 @@
-import type { BadgeColor, BadgeVariant } from '@/components/ui/Badge';
+import type { BadgeColor, BadgeVariant } from '@/components/ui';
 import type { RiskLevel } from '@/lib/supabase/pia';
 
 

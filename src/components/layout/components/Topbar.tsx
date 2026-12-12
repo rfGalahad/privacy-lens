@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, Sun, Moon, LogOut, Settings, User, Loader2, ArrowLeftRight } from "lucide-react";
+import { Bell, Sun, Moon, LogOut, Settings, User, Loader2 } from "lucide-react";
 
 import BrandLogo from "@/components/common/BrandLogo";
 import IconButton from "@/components/ui/IconButton";
@@ -11,7 +11,7 @@ import { useNotificationsMenu } from "../hooks/useNotificationsMenu";
 import { useUserMenu } from "../hooks/useUserMenu";
 import { useTheme } from "@/provider/theme/useTheme";
 import { ROLE_CONFIG, type UserRole } from "@/features/auth/roles";
-
+import { ToggleGroup, type ToggleGroupOption } from "@/components/ui/ToggleGroup";
 
 //-----------------------------------------------------------
 // TOPBAR
@@ -24,15 +24,10 @@ const Topbar = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const { user, logout, switchRole } = useAuth();
 
-  const otherRoles = (user?.roles ?? [])
-    .filter((r) => r !== user?.activeRole)
-    .sort((a, b) => ROLE_CONFIG[a].priority - ROLE_CONFIG[b].priority);
-
   const notifMenu = useNotificationsMenu(user?.id);
   const userMenu = useUserMenu();
   const { menuRef: notifMenuRef } = notifMenu;
   const { menuRef: userMenuRef } = userMenu;
-
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -40,13 +35,16 @@ const Topbar = () => {
     finally { setLoggingOut(false); }
   };
 
-  const handleChangeView = (role: UserRole) => {
-    userMenu.close();
-    switchRole(role);
-  };
-
   const role = user?.activeRole ?? null;
   const roleConfig = role ? ROLE_CONFIG[role] : null;
+
+  const roleOptions: ToggleGroupOption<UserRole>[] = [...(user?.roles ?? [])]
+    .sort((a, b) => ROLE_CONFIG[a].priority - ROLE_CONFIG[b].priority)
+    .map((r) => ({
+      value: r,
+      label: ROLE_CONFIG[r].label,
+      icon: <span className={`size-2 shrink-0 rounded-full ${ROLE_CONFIG[r].dotClass}`} />,
+    }));
 
   return (
     <header
@@ -62,8 +60,18 @@ const Topbar = () => {
       </div>
 
       <div className="flex items-center gap-2 min-w-30 justify-end">
+        {/* ROLE SWITCHER */}
+        {role && roleOptions.length > 1 && (
+          <ToggleGroup
+            ariaLabel="Switch view"
+            options={roleOptions}
+            value={role}
+            onChange={switchRole}
+          />
+        )}
+
         {/* PLAN */}
-        {role && role === "analyst" && (
+        {role === "analyst" && (
           <TopbarPlan to={`${ROLE_CONFIG[role].basePath}/settings`} />
         )}
 
@@ -72,6 +80,7 @@ const Topbar = () => {
           icon={resolvedTheme === "dark" ? Sun : Moon}
           label="Toggle theme"
           onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+          tooltipSide="bottom"
         />
 
         {/* NOTIFICATIONS */}
@@ -81,6 +90,7 @@ const Topbar = () => {
             label="Notifications"
             badge={notifMenu.unreadCount}
             onClick={notifMenu.toggle}
+            tooltipSide="bottom"
           />
 
           {notifMenu.isOpen && (
@@ -215,24 +225,7 @@ const Topbar = () => {
               >
                 <Settings size={15} />
                 Settings
-              </button>
-
-              {otherRoles.map((role) => (
-                <button
-                  key={role}
-                  onClick={() => handleChangeView(role)}
-                  className="
-                    flex items-center gap-2 w-full px-3 py-2
-                    bg-transparent border-none rounded-sm
-                    font-body text-[13px] text-text-secondary
-                    cursor-pointer transition
-                    hover:bg-surface-2 hover:text-text-primary
-                  "
-                >
-                  <ArrowLeftRight size={15} />
-                  Switch to {ROLE_CONFIG[role].label} view
-                </button>
-              ))}
+              </button>              
 
               <div className="h-px bg-border my-2" />
 

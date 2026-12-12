@@ -2,17 +2,17 @@ import { useMemo, type CSSProperties } from 'react';
 
 import { Button } from '@/components/ui';
 import type { SubmittedPIA } from '@/lib/supabase/pia';
-import { RecentActivityWidget, useRecentActivity } from '@/features/activityLog';
 import { useAuth } from '@/features/auth';
+import { RecentActivityWidget, useRecentActivity } from '@/features/activityLog';
 
 import { getOpenQueue, getQueueStats } from '../adminStats';
 import { QueueTable } from '../components/QueueTable';
 import { useReviewQueue } from '../../automatedPIA/hooks/useReviewQueue';
 
-// Stable reference while loading so the memos below don't recompute on every render
-const NO_ITEMS: SubmittedPIA[] = [];
 
+const NO_ITEMS: SubmittedPIA[] = [];
 const delay = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties;
+
 
 export const ReviewerDashboardPage = () => {
 
@@ -31,9 +31,9 @@ export const ReviewerDashboardPage = () => {
       : `Nothing overdue · ${stats.pending} waiting to be picked up`;
 
   return (
-    <div className="mx-auto flex flex-col gap-6 pt-6">
+    <div className="mx-auto flex flex-col gap-6">
       <header className="animate-enter">
-        <h1 className="text-2xl font-bold text-text-primary">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Reviewer Dashboard</h1>
         {!isLoading && !isError && (
           <p className="mt-1 text-sm text-text-secondary">{summary}</p>
         )}

@@ -1,5 +1,9 @@
 import { useFieldContext } from '@/lib/formContext'
 
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
+
 type Option = { label: string; value: string }
 
 type CheckboxGroupProps = {
@@ -7,6 +11,10 @@ type CheckboxGroupProps = {
   options: Option[]
   required?: boolean
 }
+
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
 
 export const CheckboxGroup = ({ 
   label, 

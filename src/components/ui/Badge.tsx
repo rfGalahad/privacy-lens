@@ -1,9 +1,10 @@
+import { cn } from "@/lib/cn";
 import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 
-/* -------------------------------------------------------------------------- */
-/*  Types                                                                     */
-/* -------------------------------------------------------------------------- */
+//-----------------------------------------------------------
+// TYPES 
+//-----------------------------------------------------------
 
 export type BadgeVariant = "solid" | "soft" | "outline" | "plain";
 export type BadgeColor =
@@ -17,33 +18,21 @@ export type BadgeSize = "sm" | "md" | "lg";
 export type BadgeShape = "pill" | "rounded";
 
 export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, "color"> {
-  /** Visual style. Default: "soft" */
   variant?: BadgeVariant;
-  /** Semantic color. Default: "neutral" */
   color?: BadgeColor;
-  /** Default: "md" */
   size?: BadgeSize;
-  /** Fully rounded or slightly rounded corners. Default: "pill" */
   shape?: BadgeShape;
-  /** Show a small status dot before the label. */
   dot?: boolean;
-  /** Pulse animation on the dot (e.g. for "live" status). Requires `dot`. */
   pulse?: boolean;
-  /** Icon rendered before the label. Ignored when `dot` is set. */
   leftIcon?: ReactNode;
-  /** Icon rendered after the label. */
   rightIcon?: ReactNode;
-  /** When provided, a remove (×) button is shown. */
   onRemove?: () => void;
-  /** Accessible label for the remove button. Default: "Remove" */
   removeLabel?: string;
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Style maps                                                                */
-/*  Tailwind needs complete class names at build time, so no string           */
-/*  interpolation (e.g. `bg-${color}-50`) — every class is written out.       */
-/* -------------------------------------------------------------------------- */
+//-----------------------------------------------------------
+// STYLES
+//-----------------------------------------------------------
 
 const base =
   "inline-flex items-center whitespace-nowrap font-medium leading-none select-none";
@@ -77,13 +66,6 @@ const shapes: Record<BadgeShape, string> = {
   rounded: "rounded-md",
 };
 
-/*
- * Colors come from the app's theme tokens (see index.css), which already
- * switch with [data-theme]. Do NOT use Tailwind `dark:` here: it follows the
- * OS preference, not the app's theme attribute.
- *
- * Solid fills use `text-bg` so the label contrasts with the fill in both themes.
- */
 const styles: Record<BadgeVariant, Record<BadgeColor, string>> = {
   solid: {
     neutral: "bg-text-primary text-bg",
@@ -136,7 +118,6 @@ const statusDots: Record<BadgeColor, string> = {
   info: "bg-alert-info-text",
 };
 
-/** Dot color. Solid badges use a bg-tinted dot so it stays visible on the fill. */
 const dotColors: Record<BadgeVariant, Record<BadgeColor, string>> = {
   solid: {
     neutral: "bg-bg/70",
@@ -151,16 +132,9 @@ const dotColors: Record<BadgeVariant, Record<BadgeColor, string>> = {
   plain: statusDots,
 };
 
-/* -------------------------------------------------------------------------- */
-/*  Helpers                                                                   */
-/* -------------------------------------------------------------------------- */
-
-const cn = (...classes: Array<string | false | null | undefined>) =>
-  classes.filter(Boolean).join(" ");
-
-/* -------------------------------------------------------------------------- */
-/*  Component                                                                 */
-/* -------------------------------------------------------------------------- */
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
 
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   {
@@ -264,32 +238,3 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
 });
 
 export default Badge;
-
-/* -------------------------------------------------------------------------- */
-/*  Usage                                                                     */
-/* -------------------------------------------------------------------------- */
-/*
-import { Badge } from "./Badge";
-import { Check, Star } from "lucide-react";
-
-// Basic
-<Badge>Draft</Badge>
-
-// Color + variant + size
-<Badge color="success" variant="solid" size="lg">Paid</Badge>
-<Badge color="danger" variant="outline" size="sm">Failed</Badge>
-
-// Dot indicator (pulse for live status)
-<Badge color="success" dot>Active</Badge>
-<Badge color="danger" dot pulse>Live</Badge>
-
-// Icons
-<Badge color="brand" leftIcon={<Star />}>Featured</Badge>
-<Badge color="success" variant="solid" rightIcon={<Check />}>Verified</Badge>
-
-// Removable (e.g. filter tags)
-<Badge color="info" onRemove={() => removeTag("design")}>design</Badge>
-
-// Rounded corners instead of pill, custom classes, native props
-<Badge shape="rounded" className="uppercase tracking-wide" title="Beta feature">Beta</Badge>
-*/

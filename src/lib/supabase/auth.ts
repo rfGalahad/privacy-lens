@@ -10,7 +10,7 @@ type ResolvedRoles = {
   name: string | undefined;
   jobTitle: string;
   subscriberId: string;
-  privacyLensUserId: string;
+  userId: string;
 };
 
 function roleFallbackName(roles: UserRole[]): string {
@@ -65,7 +65,7 @@ export function mapSupabaseUser(
     name: pickName(resolved.name, metadata, resolved.roles),
     jobTitle: resolved.jobTitle,
     subscriberId: resolved.subscriberId,
-    privacyLensUserId: resolved.privacyLensUserId,
+    userId: resolved.userId,
   };
 }
 
@@ -87,9 +87,9 @@ export async function resolveUserRoles(authUserId: string): Promise<ResolvedRole
     supabase.from("subscribers")
       .select(`
         subscriber_id, first_name, middle_name, last_name, suffix, email,
-        privacy_lens_users (
+        pdg_pia_users (
           user_id, job_title,
-          privacy_lens_user_roles ( role )
+          pdg_pia_user_roles ( role )
         )
       `)
       .eq("auth_user_id", authUserId)
@@ -100,13 +100,13 @@ export async function resolveUserRoles(authUserId: string): Promise<ResolvedRole
   if (tenantRes.error) throw tenantRes.error;
 
   const sub = tenantRes.data;
-  const pl = Array.isArray(sub?.privacy_lens_users)
-    ? sub?.privacy_lens_users[0]
-    : sub?.privacy_lens_users;
+  const pl = Array.isArray(sub?.pdg_pia_users)
+    ? sub?.pdg_pia_users[0]
+    : sub?.pdg_pia_users;
 
   const found = [
     ...(staffRes.data ?? []).map((r) => r.role),
-    ...(pl?.privacy_lens_user_roles ?? []).map((r) => r.role),
+    ...(pl?.pdg_pia_user_roles ?? []).map((r) => r.role),
   ].filter(isUserRole);
 
   return {
@@ -114,7 +114,7 @@ export async function resolveUserRoles(authUserId: string): Promise<ResolvedRole
     name: sub ? getFullName(sub) ?? undefined : undefined,
     jobTitle: pl?.job_title ?? undefined,
     subscriberId: sub?.subscriber_id,
-    privacyLensUserId: pl?.user_id,
+    userId: pl?.user_id,
   };
 }
 

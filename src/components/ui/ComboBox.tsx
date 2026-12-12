@@ -41,7 +41,7 @@ const getErrorMessage = (errors: unknown[]): string | undefined => {
 };
 
 //-----------------------------------------------------------
-// SHARED STYLES (aligned with TextField's inputBase)
+// STYLES
 //-----------------------------------------------------------
 
 const triggerBase =

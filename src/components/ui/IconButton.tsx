@@ -48,7 +48,7 @@ const iconSizeStyles: Record<IconButtonSize, string> = {
 const variantStyles: Record<IconButtonVariant, string> = {
   outline: [
     "border-border bg-transparent text-text-secondary",
-    "hover:bg-surface-2 hover:text-text-primary hover:border-border-2 hover:shadow-sm",
+    "hover:bg-surface-2 hover:text-text-primary hover:shadow-sm",
     "disabled:hover:border-border",
   ].join(" "),
   ghost: [

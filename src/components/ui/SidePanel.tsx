@@ -10,6 +10,9 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
 
 export type SidePanelSide = "left" | "right";
 export type SidePanelSize = "sm" | "md" | "lg" | "xl";
@@ -52,7 +55,14 @@ export interface SidePanelProps {
   bodyClassName?: string;
 }
 
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
+
 const ANIMATION_MS = 250;
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const SIZE_CLASS: Record<SidePanelSize, string> = {
   sm: "sm:max-w-sm",
@@ -61,8 +71,9 @@ const SIZE_CLASS: Record<SidePanelSize, string> = {
   xl: "sm:max-w-3xl",
 };
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
 
 export function SidePanel({
   open,
@@ -82,19 +93,14 @@ export function SidePanel({
   className = "",
   bodyClassName = "",
 }: SidePanelProps) {
-  // `mounted` keeps the panel in the DOM while it animates out.
+
   const [mounted, setMounted] = useState(open);
-  // `entered` flips true a couple of frames after opening so the
-  // browser paints the off-screen state before the slide-in starts.
   const [entered, setEntered] = useState(false);
 
-  // Mount synchronously during render when opening (the officially
-  // supported "adjust state while rendering" pattern, not an effect).
   if (open && !mounted) setMounted(true);
 
   // Derived — no state, so closing starts the exit transition immediately.
   const visible = open && entered;
-
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -242,7 +248,7 @@ export function SidePanel({
               {title && (
                 <h2
                   id={titleId}
-                  className="font-display text-xl leading-snug text-text-primary"
+                  className="text-xl leading-snug text-text-primary"
                 >
                   {title}
                 </h2>
@@ -264,7 +270,7 @@ export function SidePanel({
                 aria-label="Close panel"
                 className={[
                   "-mr-2 -mt-1 shrink-0 rounded-md p-2",
-                  "text-text-secondary transition-colors",
+                  "text-text-secondary transition-colors cursor-pointer",
                   "hover:bg-hover hover:text-text-primary",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
                 ].join(" ")}
@@ -288,7 +294,7 @@ export function SidePanel({
         )}
 
         {/* Body */}
-        <div className={`flex-1 overflow-y-auto px-6 py-5 ${bodyClassName}`}>
+        <div className={`scrollbar-subtle flex-1 overflow-y-auto px-6 py-5 ${bodyClassName}`}>
           {children}
         </div>
 

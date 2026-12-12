@@ -1,28 +1,22 @@
-import { Palette } from 'lucide-react';
+import { Monitor, Moon, Palette, Sparkles, Sun, ZapOff } from 'lucide-react';
 
 import { SectionCard } from '@/components/ui/SectionCard';
+import ToggleGroup, { type ToggleGroupOption } from '@/components/ui/ToggleGroup'; // adjust path
 import { useTheme } from '@/provider/theme/useTheme';
 import type { ThemeChoice } from '@/provider/theme/themeContext';
 import { useMotion, type MotionChoice } from '@/provider/motion/motion';
 
-const THEME_OPTIONS: { value: ThemeChoice; label: string }[] = [
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-  { value: 'system', label: 'System' },
+const THEME_OPTIONS: ToggleGroupOption<ThemeChoice>[] = [
+  { value: 'dark',   label: 'Dark',   icon: <Moon size={16} /> },
+  { value: 'light',  label: 'Light',  icon: <Sun size={16} /> },
+  { value: 'system', label: 'System', icon: <Monitor size={16} /> },
 ];
 
-const MOTION_OPTIONS: { value: MotionChoice; label: string }[] = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' },
-  { value: 'system', label: 'System' },
+const MOTION_OPTIONS: ToggleGroupOption<MotionChoice>[] = [
+  { value: 'on',     label: 'On',     icon: <Sparkles size={16} /> },
+  { value: 'off',    label: 'Off',    icon: <ZapOff size={16} /> },
+  { value: 'system', label: 'System', icon: <Monitor size={16} /> },
 ];
-
-const optionClass = (selected: boolean) =>
-  `rounded-sm border px-4 py-2 text-sm transition ${
-    selected
-      ? 'border-accent bg-accent-dim text-accent'
-      : 'border-border text-text-secondary hover:bg-surface-2'
-  }`;
 
 export const AppearanceSection = () => {
   const { theme, setTheme } = useTheme();
@@ -32,44 +26,30 @@ export const AppearanceSection = () => {
     <SectionCard icon={Palette} title="Appearance">
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-text-primary">Theme</p>
-          <div className="flex gap-2" role="radiogroup" aria-label="Theme">
-            {THEME_OPTIONS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={theme === value}
-                onClick={() => setTheme(value)}
-                className={optionClass(theme === value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <p id="theme-label" className="text-sm font-medium text-text-primary">Theme</p>
+          <ToggleGroup
+            labelledBy="theme-label"
+            options={THEME_OPTIONS}
+            value={theme}
+            onChange={setTheme}
+            className="w-full sm:w-auto"
+          />
         </div>
 
         <div className="flex flex-col gap-2">
           <div>
-            <p className="text-sm font-medium text-text-primary">Animations</p>
+            <p id="motion-label" className="text-sm font-medium text-text-primary">Animations</p>
             <p className="text-xs text-text-secondary">
               "System" follows your device's reduce-motion setting.
             </p>
           </div>
-          <div className="flex gap-2" role="radiogroup" aria-label="Animations">
-            {MOTION_OPTIONS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={motion === value}
-                onClick={() => setMotion(value)}
-                className={optionClass(motion === value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <ToggleGroup
+            labelledBy="motion-label"
+            options={MOTION_OPTIONS}
+            value={motion}
+            onChange={setMotion}
+            className="w-full sm:w-auto"
+          />
         </div>
       </div>
     </SectionCard>

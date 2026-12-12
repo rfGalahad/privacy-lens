@@ -20,7 +20,7 @@ export interface Subscription {
 // CONSTANTS
 //-----------------------------------------------------------
 
-export const SERVICE_NAME = "privacy_lens";
+export const SERVICE_NAME = "pdg_pia";
 
 export const PLAN_FEATURES: Record<SubscriptionPlan, string[]> = {
   basic:        ["pia.create", "pia.list"],

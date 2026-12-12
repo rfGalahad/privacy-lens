@@ -82,6 +82,7 @@ export const MyPIAsPage = () => {
 
   return (
     <div className="mx-auto flex flex-col gap-6 pt-6">
+      {/* HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-text-primary">My PIAs</h1>
         <Button
@@ -94,6 +95,7 @@ export const MyPIAsPage = () => {
         />
       </div>
 
+      {/* TABLE FILTERS */}
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-56 flex-1">
           <form.AppField name="search">

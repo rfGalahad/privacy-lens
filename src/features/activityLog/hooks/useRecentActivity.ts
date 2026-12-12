@@ -5,7 +5,7 @@ type Options = { limit?: number; includeActor?: boolean };
 
 export const useRecentActivity = (userId: string | undefined, options: Options = {}) =>
   useQuery({
-    queryKey: ['activityLog', 'privacy_lens', 'recent', userId, options],
+    queryKey: ['activityLog', 'pdg_pia', 'recent', userId, options],
     queryFn: () => fetchRecentActivity(userId!, options),
     enabled: !!userId,
   });

@@ -1,6 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
 import { X } from 'lucide-react';
-
 import { Button } from './Button';
 
 //-----------------------------------------------------------
@@ -13,27 +12,19 @@ export interface FilterOption {
 }
 
 export interface TableFilterConfig {
-  /** Must match a key in the `defaultValues` passed to useListFilters. */
   name: string;
   label: string;
   placeholder?: string;
   options: FilterOption[];
-  /** Width classes. Defaults to `w-full sm:w-44`. */
   className?: string;
 }
 
 export interface TableSearchConfig {
-  /** Defaults to "search". */
   name?: string;
   label?: string;
   placeholder?: string;
 }
 
-/**
- * Structural type for the `form` returned by useListFilters.
- * Loose on purpose (field names are checked by the form itself, not here).
- * To tighten it, export the form type from useListFilters and use it instead.
- */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface TableFiltersForm {
   AppField: ComponentType<{
@@ -41,16 +32,14 @@ export interface TableFiltersForm {
     children: (field: any) => ReactNode;
   }>;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
+/* eslint-enable @typescript-eslint/no-explicit-any */
 interface TableFiltersProps {
   form: TableFiltersForm;
   isDirty: boolean;
   onReset: () => void;
-  /** Pass `false` to hide the search box. */
   search?: TableSearchConfig | false;
   filters?: TableFilterConfig[];
-  /** Extra controls at the end of the row (e.g. an "Add user" button). */
   actions?: ReactNode;
 }
 

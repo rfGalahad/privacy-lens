@@ -4,20 +4,22 @@ import { Gauge } from 'lucide-react';
 import type { PIAAnalysis } from '@/lib/supabase/pia';
 import { Badge, SectionCard } from '@/components/ui';
 
-import { BREAKDOWN_ROWS, RISK_LEVEL_STYLES } from '../../constants/riskLevel';
+import { BREAKDOWN_ROWS, getRiskLevelConfig } from '../../constants/riskLevel';
 
 
 export const ComputedScoreCard = ({ analysis }: { analysis: PIAAnalysis }) => {
 
   const { score, level, breakdown } = analysis;
+  const config = getRiskLevelConfig(level);
 
+  console.log("ANALYSIS", analysis);
   return (
     <SectionCard 
       icon={Gauge} 
       title="Computed Risk Score" 
       actions={
-        <Badge {...RISK_LEVEL_STYLES[level].badge} className="uppercase">
-          {RISK_LEVEL_STYLES[level].label}
+        <Badge {...config.badge} className="uppercase">
+          {config.label}
         </Badge>
       }
       enterDelay={30}
@@ -33,7 +35,7 @@ export const ComputedScoreCard = ({ analysis }: { analysis: PIAAnalysis }) => {
 
       <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">
         <div
-          className={`enter-bar h-full rounded-full ${RISK_LEVEL_STYLES[level].bar}`}
+          className={`enter-bar h-full rounded-full ${config.bar}`}
           style={{
             width: `${Math.min(100, Math.max(0, score))}%`,
             '--enter-delay': '200ms',

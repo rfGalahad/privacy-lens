@@ -1,15 +1,24 @@
 import type { CSSProperties } from 'react';
 import { PaginationFooter } from '@/components/ui/PaginationFooter';
 import { usePagination } from '@/hooks/usePagination';
-import { PIAGridCard } from './PIAGridCard';
 import type { PIAListRow } from '@/lib/supabase/pia';
+import { PIAGridCard } from './PIAGridCard';
 
-// Multiples of 2 and 3 so the last row is full at both column counts.
+
+//-----------------------------------------------------------
+// CONSTANTS
+//-----------------------------------------------------------
+
 const GRID_PAGE_SIZES = [6, 12, 24];
 const STAGGER_MS = 40;
 const MAX_STAGGERED = 8;
 
+//-----------------------------------------------------------
+// COMPONENT
+//-----------------------------------------------------------
+
 export const PIAGrid = ({ items }: { items: PIAListRow[] }) => {
+
   const pagination = usePagination(items, { pageSizeOptions: GRID_PAGE_SIZES });
 
   if (items.length === 0) {

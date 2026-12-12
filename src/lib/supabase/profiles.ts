@@ -35,7 +35,7 @@ export async function getProfile(authUserId: string): Promise<Profile | null> {
        last_name, 
        suffix, 
        contact_number, 
-       privacy_lens_users(job_title)`
+       pdg_pia_users(job_title)`
     )
     .eq("auth_user_id", authUserId)
     .maybeSingle();
@@ -44,9 +44,9 @@ export async function getProfile(authUserId: string): Promise<Profile | null> {
   if (!data) return null;
 
   // Embedded relation is an object if subscriber_id is unique, otherwise an array
-  const lens = Array.isArray(data.privacy_lens_users)
-    ? data.privacy_lens_users[0]
-    : data.privacy_lens_users;
+  const lens = Array.isArray(data.pdg_pia_users)
+    ? data.pdg_pia_users[0]
+    : data.pdg_pia_users;
 
   return {
     subscriberId: data.subscriber_id,
@@ -77,11 +77,11 @@ export async function updateProfile(
 
   if (subError) throw subError;
 
-  // 2. privacy_lens_users: update, and insert if the row doesn't exist yet
+  // 2. pdg_pia_users: update, and insert if the row doesn't exist yet
   const jobTitle = nullable(input.jobTitle);
 
   const { data: updated, error: lensError } = await supabase
-    .from("privacy_lens_users")
+    .from("pdg_pia_users")
     .update({ job_title: jobTitle })
     .eq("subscriber_id", subscriberId)
     .select("user_id");
@@ -90,7 +90,7 @@ export async function updateProfile(
 
   if (!updated || updated.length === 0) {
     const { error: insertError } = await supabase
-      .from("privacy_lens_users")
+      .from("pdg_pia_users")
       .insert({ subscriber_id: subscriberId, job_title: jobTitle });
     if (insertError) throw insertError;
   }

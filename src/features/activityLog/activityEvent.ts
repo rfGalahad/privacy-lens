@@ -11,19 +11,26 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'lucide-react';
-import type { BadgeColor } from '@/components/ui/Badge';
+import type { BadgeColor } from '@/components/ui';
 import type {
   ActivityType,
   PiaActivityType,
   UserActivityType,
 } from '@/lib/supabase/activityLog';
 
+//-----------------------------------------------------------
+// TYPES
+//-----------------------------------------------------------
 
 export interface ActivityEventConfig {
   label: string;
   color: BadgeColor;
   icon: LucideIcon;
 }
+
+//-----------------------------------------------------------
+// FALLBACK
+//-----------------------------------------------------------
 
 const FALLBACK_EVENT: ActivityEventConfig = {
   label: 'Unknown',
