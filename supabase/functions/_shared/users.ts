@@ -15,7 +15,7 @@ export interface NewUser {
 // QUERIES
 //-----------------------------------------------------------
 
-/** Creates the Privacy Lens user via RPC and returns its id. Throws on failure. */
+/** Creates the user via RPC and returns its id. Throws on failure. */
 export async function addPdgPiaUser(input: NewUser): Promise<string> {
   const { data, error } = await supabaseAdmin.rpc('add_pdg_pia_user', {
     p_subscriber_id: input.subscriberId,

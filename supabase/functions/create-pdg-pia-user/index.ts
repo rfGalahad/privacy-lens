@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     return json(req, { error: (e as Error).message }, 400);
   }
 
-  // 5. Subscriber + Privacy Lens user; undo the auth user on failure
+  // 5. Subscriber + user; undo the auth user on failure
   try {
     const subscriberId = await createSubscriber({ authUserId, firstName, lastName, email });
     const userId = await addPdgPiaUser({

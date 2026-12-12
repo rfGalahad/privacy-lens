@@ -138,7 +138,7 @@ export const VerifyCertificatePage = () => {
                 <span className="font-semibold text-text-primary">
                   Not a clearance or authority to operate.
                 </span>{' '}
-                This only confirms that a PIA was conducted and reviewed through Privacy Lens. It
+                This only confirms that a PIA was conducted and reviewed through PIA Tool by Philippine Data Guardians. It
                 is not a regulatory clearance, an endorsement, or an attestation of compliance
                 with R.A. 10173.
               </p>
