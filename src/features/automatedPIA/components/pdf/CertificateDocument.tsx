@@ -151,8 +151,8 @@ export const CertificateDocument = ({
           <View style={styles.notice}>
             <Text style={styles.noticeTitle}>Notice: not a clearance or authority to operate</Text>
             <Text style={styles.noticeText}>
-              This certificate only confirms that a PIA was conducted and reviewed through Privacy
-              Lens. It is not a regulatory clearance, an endorsement, or an attestation of
+              This certificate only confirms that a PIA was conducted and reviewed through PIA Tool by Philippine Data Guardians. 
+              It is not a regulatory clearance, an endorsement, or an attestation of
               compliance with R.A. 10173. The PIC remains solely responsible for implementing the
               recommendations before or during data processing.
             </Text>
