@@ -55,12 +55,9 @@ const toCertificateData = (pia: PIADetail): PIACertificateData | null => {
   const kept = <T extends { decision: string }>(items: T[]) =>
     items.filter((item) => item.decision !== 'rejected').length;
 
-  const year = new Date(pia.finalizedAt).getFullYear();
-  const certificateNumber = `PDG-PL-${year}-${pia.id.slice(0, 8).toUpperCase()}`;
-
   return {
     certificateNumber: pia.certificateNumber,
-    verifyUrl: `${window.location.origin}/verify/${certificateNumber}`,
+    verifyUrl: `${window.location.origin}/verify/${pia.certificateNumber}`,
     organization: pia.formValues.department,
     projectName: pia.formValues.projectName,
     dateOfAssessment: pia.formValues.dateOfAssessment,

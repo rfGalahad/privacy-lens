@@ -99,7 +99,7 @@ export const CertificateDocument = ({
           {/* HEADER */}
           <View style={styles.header}>
             <Image src={logoSrc} style={styles.logo} />
-            <Text style={styles.platform}>Privacy Impact Assessment by Philippine Data Guardians</Text>
+            <Text style={styles.platform}>Privacy Impact Assessment Tool by Philippine Data Guardians</Text>
             <Text style={styles.title}>Certificate of Privacy Impact Assessment</Text>
             <Text style={styles.subtitle}>Conduct and Review</Text>
             <View style={styles.rule} />
