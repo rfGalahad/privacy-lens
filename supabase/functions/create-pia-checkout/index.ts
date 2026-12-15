@@ -13,6 +13,21 @@ import {
 const PIA_SERVICE_ID = "d4442c6d-0b3b-4a38-bbe2-387d5890d4ca";
 const DURATION_DAYS = { monthly: 30, annual: 365 } as const;
 
+const allowedReturns = (Deno.env.get("APP_ORIGINS") ?? "")
+  .split(",").map((o) => o.trim()).filter(Boolean);
+
+function safeReturn(value: unknown): { baseUrl: string; path: string } {
+  const fallback = { baseUrl: Deno.env.get("PIA_APP_ORIGIN")!, path: "/" };
+  if (typeof value !== "string") return fallback;
+  try {
+    const url = new URL(value);
+    if (!allowedReturns.includes(url.origin)) return fallback;
+    return { baseUrl: url.origin, path: url.pathname };
+  } catch {
+    return fallback;
+  }
+}
+
 Deno.serve(async (req) => {
   const headers = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
@@ -54,6 +69,7 @@ Deno.serve(async (req) => {
       const payment = await createPendingPayment(subscription.subscription_id, planRow.price);
 
       const label = `${plan[0].toUpperCase()}${plan.slice(1)} (${billing})`;
+      const ret = safeReturn(returnTo);
       const checkout = await createCheckout({
         paymentId: payment.payment_id,
         amount: Number(planRow.price),
@@ -61,8 +77,8 @@ Deno.serve(async (req) => {
         email: subscriber.email,
         description: `PDG PIA - ${label}`,
         serviceName: "privacy_impact_assessment",
-        returnTo,
-        baseUrl: Deno.env.get("PIA_APP_ORIGIN"),
+        returnTo: ret.path,
+        baseUrl: ret.baseUrl,
       });
       return Response.json(checkout, { headers });
     } catch (err) {

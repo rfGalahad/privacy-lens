@@ -61,7 +61,7 @@ export async function createCheckout(input: CheckoutInput): Promise<{ url: strin
   } = input;
 
   const secretKey = requireEnv("PAYMONGO_SECRET_KEY");
-  const appOrigin = baseUrl ?? requireEnv("APP_ORIGIN");
+  const appOrigin = baseUrl ?? requireEnv("APP_ORIGINS");
   const centavos = Math.round(amount * 100);
   const referenceNumber = crypto.randomUUID();
   

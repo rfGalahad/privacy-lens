@@ -57,10 +57,9 @@ function deriveStatus(row: {
 export async function createPiaCheckout(
   plan: string,
   billing: PiaBilling,
-  returnTo: string,
 ): Promise<{ url: string }> {
   const { data, error } = await supabase.functions.invoke("create-pia-checkout", {
-    body: { plan, billing, returnTo },
+    body: { plan, billing, returnTo: window.location.href }
   });
 
   if (error) {

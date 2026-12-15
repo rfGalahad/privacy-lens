@@ -16,7 +16,7 @@ export function useSubscribe() {
         setPending(null);
         return;
       }
-      const { url } = await createPiaCheckout(planName.toLowerCase(), billing, "/subscribe");
+      const { url } = await createPiaCheckout(planName.toLowerCase(), billing);
       window.location.assign(url); // stays pending while redirecting
     } catch (err) {
       toast.info(err instanceof Error ? err.message : "Could not start checkout. Please try again.");
