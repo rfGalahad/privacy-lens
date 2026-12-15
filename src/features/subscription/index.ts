@@ -13,6 +13,7 @@ export { plansQuery } from './api/queries';
 
 // PAGES
 export { SubscribePage } from './pages/SubscribePage';
+export { PaymentResultPage } from './pages/PaymentResultPage';
 
 // GUARDS
 export { RequireSubscription } from "./RequireSubscription";

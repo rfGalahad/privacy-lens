@@ -4,6 +4,7 @@ import { supabase } from "./client";
 // TYPES
 //-----------------------------------------------------------
 
+export type PiaBilling = "monthly" | "annual";
 export type SubscriptionPlan = "basic" | "professional" | "enterprise";
 export type SubscriptionStatus = "active" | "expired" | "cancelled" | "pending";
 
@@ -52,6 +53,23 @@ function deriveStatus(row: {
 //-----------------------------------------------------------
 // FUNCTIONS
 //-----------------------------------------------------------
+
+export async function createPiaCheckout(
+  plan: string,
+  billing: PiaBilling,
+  returnTo: string,
+): Promise<{ url: string }> {
+  const { data, error } = await supabase.functions.invoke("create-pia-checkout", {
+    body: { plan, billing, returnTo },
+  });
+
+  if (error) {
+    const body = await error.context?.json?.().catch(() => null);
+    throw new Error(body?.error ?? "Could not start checkout. Please try again.");
+  }
+
+  return data;
+}
 
 export async function fetchSubscription(subscriberId: string): Promise<Subscription | null> {
   const { data, error } = await supabase

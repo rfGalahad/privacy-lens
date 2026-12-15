@@ -29,3 +29,13 @@ export async function createSubscriber(input: NewSubscriber): Promise<string> {
   if (error) throw error;
   return data.subscriber_id;
 }
+
+export async function getSubscriberByAuthId(authUserId: string) {
+  const { data, error } = await supabaseAdmin
+    .from("subscribers")
+    .select("subscriber_id, first_name, last_name, email")
+    .eq("auth_user_id", authUserId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}

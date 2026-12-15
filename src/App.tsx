@@ -22,7 +22,7 @@ import {
   PIADetailsPage,
   VerifyCertificatePage
 } from "@/features/automatedPIA";
-import { SubscribePage, RequireSubscription } from "@/features/subscription";
+import { SubscribePage, RequireSubscription, PaymentResultPage } from "@/features/subscription";
 import { ActivityLogPage, MyActivityPage } from "@/features/activityLog";
 import { SettingsPage } from "@/features/settings/";
 import { UserManagementPage } from "@/features/users";
@@ -96,6 +96,8 @@ export default function App() {
               {/* AUTHENTICATED */}
               <Route element={<RequireAuth />}>
                 <Route path="/subscribe" element={<SubscribePage />} />
+                <Route path="/success/privacy-impact-assessment" element={<PaymentResultPage status="success" />} />
+                <Route path="/cancelled/privacy-impact-assessment" element={<PaymentResultPage status="cancelled" />} />
 
                 <Route element={<RequireRole role="admin" />}>
                   <Route path="/admin" element={<DashboardLayout />}>
