@@ -7,15 +7,17 @@ import type { PIAListRow } from '@/lib/supabase/pia';
 
 import { RiskSummary } from './RiskSummary';
 import { getPIAStatus } from '../../constants/piaStatus';
+import { usePIADetailPath } from '../../hooks/usePIADetailPath';
 
 
 export const PIAGridCard = ({ pia }: { pia: PIAListRow }) => {
 
+  const detailTo = usePIADetailPath();
   const { label, color, icon: Icon } = getPIAStatus(pia.status);
 
   return (
     <Link
-      to={`/users/pias/${pia.id}`}
+      to={detailTo(pia.id)}
       className="group/card flex flex-col gap-4 rounded-md border border-border bg-surface p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-border-2 hover:bg-surface hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring active:translate-y-0 active:shadow-sm motion-reduce:transition-none motion-reduce:hover:transform-none"
     >
       <div className="flex items-start justify-between gap-3">

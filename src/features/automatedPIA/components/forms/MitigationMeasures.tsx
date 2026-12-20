@@ -10,6 +10,7 @@ import {
 } from '../../schema/mitigationMeasuresSchema'
 import SectionHeader from './SectionHeader'
 import type { PIAStepProps } from './types'
+import ControlSuggestions from './ControlSuggestions'
 
 
 //-----------------------------------------------------------
@@ -69,6 +70,25 @@ export const MitigationMeasures = withForm({
             )}
           </form.AppField>
 
+          <form.Subscribe selector={(s) => s.values.identifiedRisks}>
+            {(risks) => (
+              <form.Subscribe selector={(s) => s.values.additionalControlsSpecify}>
+                {(controls) => (
+                  <ControlSuggestions
+                    risksText={risks ?? ''}
+                    currentControls={controls ?? ''}
+                    onAdd={(toAdd) => {
+                      const current = (form.getFieldValue('additionalControlsSpecify') ?? '').trimEnd()
+                      const lines = toAdd.map((c) => `- ${c}`).join('\n')
+                      form.setFieldValue('additionalControlsRequired', 'yes')
+                      form.setFieldValue('additionalControlsSpecify', current ? `${current}\n${lines}` : lines)
+                    }}
+                  />
+                )}
+              </form.Subscribe>
+            )}
+          </form.Subscribe>
+
           <form.AppField
             name="additionalControlsRequired"
             validators={{
@@ -89,9 +109,10 @@ export const MitigationMeasures = withForm({
                 <form.AppField name="additionalControlsSpecify">
                   {(field) => (
                     <field.TextField
-                      label="Please specify"
+                      label="Additional controls or safeguards"
+                      hint="Suggested controls appear here. Add your own custom safeguards, one per line."
                       multiline
-                      rows={3}
+                      rows={6}
                     />
                   )}
                 </form.AppField>

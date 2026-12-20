@@ -9,6 +9,7 @@ import {
 } from '../../schema/securityMeasuresSchema'
 import SectionHeader from './SectionHeader'
 import type { PIAStepProps } from './types'
+import SecurityDocuments from './SecurityDocuments'
 
 
 //-----------------------------------------------------------
@@ -25,7 +26,9 @@ export const SecurityMeasures = withForm({
     currentStep, 
     totalSteps, 
     onSaveDraft, 
-    isSavingDraft 
+    isSavingDraft,
+    piaId,
+    ensurePiaId
   }) => {
 
     const handleNextClick = async () => {
@@ -69,6 +72,14 @@ export const SecurityMeasures = withForm({
             )}
           </form.AppField>
 
+          <SecurityDocuments
+            piaId={piaId}
+            ensurePiaId={ensurePiaId}
+            fieldKey="security-organizational"
+            hint="Policies, procedures, training records. PDF or Word, up to 10 MB each."
+            onChange={(docs) => form.setFieldValue('organizationalDocuments', docs)}
+          />
+
           <form.AppField
             name="physicalSafeguards"
             validators={{
@@ -87,6 +98,14 @@ export const SecurityMeasures = withForm({
             )}
           </form.AppField>
 
+          <SecurityDocuments
+            piaId={piaId}
+            ensurePiaId={ensurePiaId}
+            fieldKey="security-physical"
+            hint="Facility policies, access control procedures. PDF or Word, up to 10 MB each."
+            onChange={(docs) => form.setFieldValue('physicalDocuments', docs)}
+          />
+
           <form.AppField
             name="technicalSafeguards"
             validators={{
@@ -104,6 +123,14 @@ export const SecurityMeasures = withForm({
               />
             )}
           </form.AppField>
+
+          <SecurityDocuments
+            piaId={piaId}
+            ensurePiaId={ensurePiaId}
+            fieldKey="security-technical"
+            hint="System architecture diagrams, security policies. PDF or Word, up to 10 MB each."
+            onChange={(docs) => form.setFieldValue('technicalDocuments', docs)}
+          />
         </div>
 
         {/* FORM BUTTONS */}

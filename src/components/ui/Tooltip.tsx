@@ -25,6 +25,7 @@ export interface TooltipProps {
   /** Classes for the wrapper around the trigger. */
   className?: string;
   children: ReactNode;
+  multiline?: boolean;
 }
 
 //-----------------------------------------------------------
@@ -43,6 +44,7 @@ export const Tooltip = ({
   side = "top",
   delay = 300,
   disabled = false,
+  multiline = false,
   className = "",
   children,
 }: TooltipProps) => {
@@ -139,7 +141,12 @@ export const Tooltip = ({
               left: pos?.left ?? 0,
               visibility: pos ? "visible" : "hidden",
             }}
-            className="pointer-events-none fixed z-50 max-w-xs whitespace-nowrap rounded-sm bg-gray-800 px-2.5 py-1.5 text-xs font-medium leading-none text-gray-50 shadow-md ring-1 ring-white/10 animate-[enter-fade_150ms_ease-out] motion-reduce:animate-none"
+            className={[
+              "pointer-events-none fixed z-50 rounded-sm bg-gray-800 text-xs font-medium text-gray-50 shadow-md ring-1 ring-white/10 animate-[enter-fade_150ms_ease-out] motion-reduce:animate-none",
+              multiline
+                ? "w-64 whitespace-normal px-3 py-2 leading-snug"
+                : "max-w-xs whitespace-nowrap px-2.5 py-1.5 leading-none",
+            ].join(" ")}
           >
             {content}
           </span>,

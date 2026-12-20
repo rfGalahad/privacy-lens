@@ -9,6 +9,7 @@ import {
 } from '../../schema/privacyRisksSchema'
 import SectionHeader from './SectionHeader'
 import type { PIAStepProps } from './types'
+import RiskPicker from './RiskPicker'
 
 
 //-----------------------------------------------------------
@@ -50,7 +51,20 @@ export const PrivacyRisks = withForm({
         />
 
         {/* FORM */}
-        <div className='flex flex-col gap-4 px-4'>
+        <div className="flex flex-col gap-4 px-4">
+          <form.Subscribe selector={(s) => s.values.identifiedRisks}>
+            {(current) => (
+              <RiskPicker
+                currentValue={current ?? ''}
+                onAdd={(risk) => {
+                  const trimmed = (current ?? '').trimEnd()
+                  form.setFieldValue('identifiedRisks', trimmed ? `${trimmed}\n- ${risk}` : `- ${risk}`)
+                  form.validateField('identifiedRisks', 'change')
+                }}
+              />
+            )}
+          </form.Subscribe>
+
           <form.AppField
             name="identifiedRisks"
             validators={{
@@ -60,10 +74,11 @@ export const PrivacyRisks = withForm({
           >
             {(field) => (
               <field.TextField
-                label="Identify potential privacy risks related to the processing of personal data"
+                label="Identified privacy risks"
+                hint="Add standard risks above, or type your own. One risk per line."
                 placeholder="e.g. unauthorized access, data leakage, excessive data collection"
                 multiline
-                rows={4}
+                rows={6}
                 required
               />
             )}

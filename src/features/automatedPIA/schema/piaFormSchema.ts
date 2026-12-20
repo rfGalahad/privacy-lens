@@ -12,6 +12,8 @@ import { securityMeasuresSchema } from './securityMeasuresSchema'
 import { privacyRisksSchema } from './privacyRisksSchema'
 import { mitigationMeasuresSchema } from './mitigationMeasuresSchema'
 import { approvalSignOffSchema } from './approvalSignOffSchema'
+import { DEPARTMENT_OTHER_VALUE } from '../constants/departments'
+import type { UploadedDocument } from './uploadedDocumentSchema'
 
 const piaFormObjectSchema = z.object({
   ...generalInformationSchema.shape,
@@ -40,6 +42,16 @@ export const piaFormSchema = piaFormObjectSchema.superRefine((data, ctx) => {
   }
 
   requireSpecify(
+    data.department === DEPARTMENT_OTHER_VALUE,
+    'departmentOtherSpecify',
+    'Please specify your department'
+  )
+  requireSpecify(
+    data.isPurposeDocumented === 'yes',
+    'purposeDocumentReference',
+    'Please reference the document(s) that define the purpose'
+  )
+  requireSpecify(
     data.dataSubjects.includes('others'),
     'dataSubjectsOtherSpecify',
     'Please specify the other data subjects'
@@ -60,11 +72,6 @@ export const piaFormSchema = piaFormObjectSchema.superRefine((data, ctx) => {
     'Please specify the transfer details'
   )
   requireSpecify(
-    data.isDataShared === 'yes',
-    'thirdPartyRecipients',
-    'Please identify the third-party recipients and purpose of sharing'
-  )
-  requireSpecify(
     data.disposalMethods.includes('others'),
     'disposalOtherSpecify',
     'Please specify the other disposal method'
@@ -74,32 +81,69 @@ export const piaFormSchema = piaFormObjectSchema.superRefine((data, ctx) => {
     'additionalControlsSpecify',
     'Please specify the additional controls or mitigation measures'
   )
+
+  // LIA: summary or attachment
+  if (
+    data.legalBasis.includes('legitimate_interests') &&
+    !data.legitimateInterestSummary.trim() &&
+    data.legitimateInterestDocuments.length === 0
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['legitimateInterestSummary'],
+      message: 'Please provide an LIA summary or attach the assessment',
+    })
+  }
+
+  // Third parties
+  if (data.isDataShared === 'yes' && data.thirdParties.length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['thirdParties'],
+      message: 'Please add at least one third party',
+    })
+  }
+
+  // Sharing agreement evidence: upload or link
+  if (
+    data.hasSharingAgreement === 'yes' &&
+    !data.sharingAgreementLink.trim() &&
+    data.sharingAgreementDocuments.length === 0
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['sharingAgreementLink'],
+      message: 'Please upload or link the agreement (DSA, DPA, or NDA)',
+    })
+  }
 })
 
 export type PIAFormValues = z.infer<typeof piaFormSchema>
-
-const emptySignOff = { name: '', signature: '', date: '' }
-
 
 export const piaFormDefaultValues = {
   // A. General Information
   projectName: '',
   projectDescription: '',
   department: '',
+  departmentOtherSpecify: '',
   responsibleOfficerName: '',
   responsibleOfficerEmail: '',
   responsibleOfficerPhone: '',
   dateOfAssessment: '',
+  estimatedDataSubjects: '',
 
   // B. Purpose of Processing
   purposeOfProcessing: '',
   isPurposeDocumented: '',
+  purposeDocumentReference: '',
+  purposeDocuments: [] as UploadedDocument[],
+  processingCharacteristics: [] as string[],
   consequencesOfNotCollecting: '',
 
   // C. Personal Data Collected
   dataCategories: [] as string[],
-  specificDataElements: '',
-  minorsDataInvolved: '',
+  specificDataElements: [] as string[],
+  vulnerableGroupsInvolved: [] as string[],
 
   // D. Data Subjects
   dataSubjects: [] as string[],
@@ -108,6 +152,8 @@ export const piaFormDefaultValues = {
   // E. Legal Basis
   legalBasis: [] as string[],
   legalBasisOtherSpecify: '',
+  legitimateInterestSummary: '',
+  legitimateInterestDocuments: [] as UploadedDocument[],
 
   // F. Data Flow and Storage
   collectionMethod: '',
@@ -115,11 +161,16 @@ export const piaFormDefaultValues = {
   storageLocationOtherSpecify: '',
   isTransferredToThirdParties: '',
   transferDetails: '',
+  internalAccessRoles: '',
+  systemInterfaces: '',
 
   // G. Data Sharing
   isDataShared: '',
-  thirdPartyRecipients: '',
+  thirdParties: [] as { name: string; purpose: string }[],
+  isCrossBorderTransfer: 'na',
   hasSharingAgreement: '',
+  sharingAgreementLink: '',
+  sharingAgreementDocuments: [] as UploadedDocument[],
 
   // H. Data Retention
   retentionPeriod: '',
@@ -128,8 +179,11 @@ export const piaFormDefaultValues = {
 
   // I. Security Measures
   organizationalSafeguards: '',
+  organizationalDocuments: [] as UploadedDocument[],
   physicalSafeguards: '',
+  physicalDocuments: [] as UploadedDocument[],
   technicalSafeguards: '',
+  technicalDocuments: [] as UploadedDocument[],
 
   // J. Privacy Risks
   identifiedRisks: '',
@@ -143,7 +197,7 @@ export const piaFormDefaultValues = {
   residualRiskLevel: '',
 
   // L. Approval and Sign-off
-  preparedBy: { ...emptySignOff },
-  reviewedBy: { ...emptySignOff },
-  approvedBy: { ...emptySignOff },
+  preparedBy: { name: '', date: '' },
+  reviewedBy: { name: '' },
+  approvedBy: { name: '' },
 } as unknown as PIAFormValues

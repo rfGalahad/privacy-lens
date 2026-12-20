@@ -47,7 +47,7 @@ export const DataFlowStorage = withForm({
         {/* HEADER */}
         <SectionHeader
           icon={Workflow}
-          title="Data Flow and Storage"
+          title="Data Flow and Processing Lifecycle"
           step={{ current: currentStep, total: totalSteps }}
         />
 
@@ -67,6 +67,36 @@ export const DataFlowStorage = withForm({
                 multiline
                 rows={3}
                 required
+              />
+            )}
+          </form.AppField>
+
+          <form.AppField
+            name="internalAccessRoles"
+            validators={{
+              onChange: dataFlowStorageSchema.shape.internalAccessRoles,
+              onBlur: dataFlowStorageSchema.shape.internalAccessRoles,
+            }}
+          >
+            {(field) => (
+              <field.TextField
+                label="Which internal roles or teams can access the personal data?"
+                placeholder="e.g. HR officers, IT administrators, department heads"
+                multiline
+                rows={3}
+                required
+              />
+            )}
+          </form.AppField>
+
+          <form.AppField name="systemInterfaces">
+            {(field) => (
+              <field.TextField
+                label="Which systems or interfaces does the data pass through?"
+                placeholder="e.g. HRIS, payroll system, CRM, APIs, email, shared drives"
+                hint="Optional"
+                multiline
+                rows={3}
               />
             )}
           </form.AppField>

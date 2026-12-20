@@ -2,11 +2,12 @@ import { useMemo, type CSSProperties } from 'react';
 import { Eye, FilePenLine, UserPlus } from 'lucide-react';
 
 import { Badge, DataTable, IconButton, type DataTableColumn } from '@/components/ui';
-import { useAuth, useRolePath, type UserRole } from '@/features/auth';
+import { useAuth, type UserRole } from '@/features/auth';
 import { formatDate } from '@/utils/date';
 import type { PIAListRow } from '@/lib/supabase/pia';
 
 import { getPIAStatus } from '../../constants/piaStatus';
+import { usePIADetailPath } from '../../hooks/usePIADetailPath';
 import { RiskSummary } from './RiskSummary';
 
 //-----------------------------------------------------------
@@ -110,9 +111,6 @@ const buildColumns = (
 const STAGGER_MS = 40;
 const MAX_STAGGERED = 8;
 
-const detailPath = (role: string | null | undefined, id: string) =>
-  role === 'analyst' ? `pias/${id}` : `pia/${id}`;
-
 //-----------------------------------------------------------
 // COMPONENT
 //-----------------------------------------------------------
@@ -127,13 +125,13 @@ export const PIAListTable = ({
   emptyMessage = 'No PIAs found.',
 }: PIAListTableProps) => {
 
-  const rolePath = useRolePath();
   const { user } = useAuth();
   const role = user?.activeRole;
+  const detailTo = usePIADetailPath();
 
   const columns = useMemo(
-    () => buildColumns((id) => rolePath(detailPath(role, id)), role, onAssign),
-    [rolePath, role, onAssign]
+    () => buildColumns(detailTo, role, onAssign),
+    [detailTo, role, onAssign]
   );
 
 

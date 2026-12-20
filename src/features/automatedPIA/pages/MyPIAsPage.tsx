@@ -3,7 +3,8 @@ import { LayoutGrid, List, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
-import { Button } from '@/components/ui';
+import { Button, ToggleGroup } from '@/components/ui';
+import type { ToggleGroupOption } from '@/components/ui/ToggleGroup';
 import { useListFilters } from '@/hooks/useListFilters';
 import { useAuth } from '@/features/auth';
 import { ROLE_CONFIG } from '@/features/auth/roles';
@@ -29,6 +30,11 @@ const STATUS_OPTIONS = Object.entries(PIA_STATUS_STYLES).map(([value, { label }]
   value,
   label,
 }));
+
+const VIEW_OPTIONS = [
+  { value: "grid", label: "Grid", icon: <LayoutGrid size={16} aria-hidden="true" /> },
+  { value: "list", label: "List", icon: <List size={16} aria-hidden="true" /> },
+] satisfies ToggleGroupOption<ViewMode>[];
 
 //-----------------------------------------------------------
 // CONSTANTS
@@ -123,22 +129,12 @@ export const MyPIAsPage = () => {
           </form.AppField>
         </div>
 
-        <div className="flex gap-2" role="group" aria-label="View mode">
-          <Button
-            label="Grid"
-            size="sm"
-            prefixIcon={LayoutGrid}
-            variant={view === 'grid' ? 'filled' : 'outlined'}
-            onClick={() => changeView('grid')}
-          />
-          <Button
-            label="List"
-            size="sm"
-            prefixIcon={List}
-            variant={view === 'list' ? 'filled' : 'outlined'}
-            onClick={() => changeView('list')}
-          />
-        </div>
+        <ToggleGroup<ViewMode>
+          options={VIEW_OPTIONS}
+          value={view}
+          onChange={changeView}
+          ariaLabel="View mode"
+        />
       </div>
 
       {view === 'list' ? (

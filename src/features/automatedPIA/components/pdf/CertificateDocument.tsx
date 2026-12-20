@@ -129,7 +129,7 @@ export const CertificateDocument = ({
 
           {/* DETAILS */}
           <View style={styles.details}>
-            <Row label="Organization (PIC)">{data.organization}</Row>
+            <Row label="Organization (PIC)">{data.organization.toUpperCase()}</Row>
             <Row label="Project / System">{data.projectName}</Row>
             <Row label="Assessed">{data.dateOfAssessment}</Row>
             <Row label="Finalized">{data.finalizedAt}</Row>

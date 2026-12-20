@@ -70,8 +70,14 @@ export const DataRetention = withForm({
 
           <form.AppField
             name="disposalMethods"
-            validators={{
-              onChange: dataRetentionSchema.shape.disposalMethods,
+            validators={{ onChange: dataRetentionSchema.shape.disposalMethods }}
+            listeners={{
+              onChange: ({ value }) => {
+                if (!value.includes('others')) {
+                  form.setFieldValue('disposalOtherSpecify', '')
+                  form.setFieldMeta('disposalOtherSpecify', (m) => ({ ...m, errors: [], errorMap: {} }))
+                }
+              },
             }}
           >
             {(field) => (
@@ -83,12 +89,20 @@ export const DataRetention = withForm({
             )}
           </form.AppField>
 
-          <form.Subscribe selector={(state) => state.values.disposalMethods}>
+          <form.Subscribe selector={(s) => s.values.disposalMethods}>
             {(disposalMethods) =>
               disposalMethods?.includes('others') && (
-                <form.AppField name="disposalOtherSpecify">
+                <form.AppField
+                  name="disposalOtherSpecify"
+                  validators={{
+                    onChange: ({ value, fieldApi }) =>
+                      fieldApi.form.getFieldValue('disposalMethods')?.includes('others') && !value?.trim()
+                        ? 'Please specify the other disposal method'
+                        : undefined,
+                  }}
+                >
                   {(field) => (
-                    <field.TextField label="Please specify" placeholder="Other disposal method" />
+                    <field.TextField label="Please specify" placeholder="Other disposal method" required />
                   )}
                 </form.AppField>
               )

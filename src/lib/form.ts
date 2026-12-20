@@ -4,6 +4,7 @@ import {
   ComboBox,
   RadioGroup,
   CheckboxGroup,
+  ListInput 
 } from '@/components/ui'
 import { fieldContext, formContext } from './formContext'
 
@@ -15,6 +16,7 @@ export const { useAppForm, withForm } = createFormHook({
     ComboBox,
     RadioGroup,
     CheckboxGroup,
+    ListInput
   },
   formComponents: {},
 })

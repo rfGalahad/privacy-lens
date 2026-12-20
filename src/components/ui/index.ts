@@ -39,6 +39,9 @@ export type {
   DialogProps
 } from './Dialog';
 
+// FILE UPLOAD
+export { FileUpload } from './FileUpload';
+
 export { FormStepper } from './FormStepper';
 export { GoogleButton } from './GoogleButton';
 export { IconButton } from './IconButton';
@@ -59,6 +62,8 @@ export { SectionCard } from './SectionCard';
 export { SidePanel } from './SidePanel';
 export { Skeleton } from './Skeleton';
 
+export { ListInput } from './ListInput';
+
 //  TABLE FILTERS
 export { TableFilters } from './TableFilters';
 export type { 
@@ -73,4 +78,5 @@ export { Toggle } from './Toggle';
 export { ToggleGroup } from './ToggleGroup';
 
 export { Tooltip } from './Tooltip';
+export { InfoTooltip } from './InfoTooltip';
 

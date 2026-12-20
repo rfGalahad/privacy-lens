@@ -6,4 +6,6 @@ export type PIAStepProps = {
   isSubmitting: boolean;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
+  piaId?: string;
+  ensurePiaId: () => Promise<string>
 }

@@ -2,19 +2,17 @@ import { FileText } from 'lucide-react'
 import { withForm } from '@/lib/form'
 
 import { FormButtons } from '../FormButtons'
-import { DEPARTMENT_OPTIONS } from '../../constants/departments'
+import { DEPARTMENT_OPTIONS, DEPARTMENT_OTHER_VALUE } from '../../constants/departments'
 import { piaFormDefaultValues } from '../../schema/piaFormSchema'
 import {
   generalInformationSchema,
   generalInformationFieldNames,
+  isLargeScaleProcessing,
+  LARGE_SCALE_THRESHOLD,
 } from '../../schema/generalInformationSchema'
 import SectionHeader from './SectionHeader'
 import type { PIAStepProps } from './types'
 
-
-//-----------------------------------------------------------
-// GENERAL INFORMATION STEP
-//-----------------------------------------------------------
 
 export const GeneralInformation = withForm({
   defaultValues: piaFormDefaultValues,
@@ -30,16 +28,13 @@ export const GeneralInformation = withForm({
   }) => {
 
     const handleNextClick = async () => {
-
       await form.validateAllFields('submit')
 
       const hasStepErrors = generalInformationFieldNames.some(
         (name) => (form.getFieldMeta(name)?.errors?.length ?? 0) > 0
       )
 
-      if (!hasStepErrors) {
-        handleNext()
-      }
+      if (!hasStepErrors) handleNext()
     }
 
     return (
@@ -52,17 +47,15 @@ export const GeneralInformation = withForm({
         />
 
         {/* FORM */}
-        <div className='flex flex-col gap-4 px-4'>
+        <div className="flex flex-col gap-4 px-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <form.AppField
               name="projectName"
-              validators={{
-                onSubmit: generalInformationSchema.shape.projectName,
-              }}
+              validators={{ onSubmit: generalInformationSchema.shape.projectName }}
             >
               {(field) => (
                 <field.TextField
-                  label="Project Name"
+                  label="Project / System / Process Name"
                   placeholder="e.g. Customer Data Platform Migration"
                   required
                 />
@@ -71,8 +64,14 @@ export const GeneralInformation = withForm({
 
             <form.AppField
               name="department"
-              validators={{
-                onSubmit: generalInformationSchema.shape.department,
+              validators={{ onSubmit: generalInformationSchema.shape.department }}
+              listeners={{
+                onChange: ({ value }) => {
+                  if (value !== DEPARTMENT_OTHER_VALUE) {
+                    form.setFieldValue('departmentOtherSpecify', '')
+                    form.setFieldMeta('departmentOtherSpecify', (m) => ({ ...m, errors: [], errorMap: {} }))
+                  }
+                },
               }}
             >
               {(field) => (
@@ -86,11 +85,36 @@ export const GeneralInformation = withForm({
             </form.AppField>
           </div>
 
+          {/* Revealed only when "Others" is selected */}
+          <form.Subscribe selector={(s) => s.values.department}>
+            {(department) =>
+              department === DEPARTMENT_OTHER_VALUE && (
+                <form.AppField
+                  name="departmentOtherSpecify"
+                  validators={{
+                    onSubmit: ({ value }) => {
+                      const trimmed = value.trim()
+                      if (!trimmed) return 'Please specify your department'
+                      if (trimmed.length > 200) return 'Department must be under 200 characters'
+                      return undefined
+                    },
+                  }}
+                >
+                  {(field) => (
+                    <field.TextField
+                      label="Specify Department"
+                      placeholder="Enter your department or unit name"
+                      required
+                    />
+                  )}
+                </form.AppField>
+              )
+            }
+          </form.Subscribe>
+
           <form.AppField
             name="projectDescription"
-            validators={{
-              onSubmit: generalInformationSchema.shape.projectDescription,
-            }}
+            validators={{ onSubmit: generalInformationSchema.shape.projectDescription }}
           >
             {(field) => (
               <field.TextField
@@ -106,24 +130,16 @@ export const GeneralInformation = withForm({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <form.AppField
               name="responsibleOfficerName"
-              validators={{
-                onSubmit: generalInformationSchema.shape.responsibleOfficerName,
-              }}
+              validators={{ onSubmit: generalInformationSchema.shape.responsibleOfficerName }}
             >
               {(field) => (
-                <field.TextField
-                  label="Responsible Officer"
-                  placeholder="Full name"
-                  required
-                />
+                <field.TextField label="Responsible Officer" placeholder="Full name" required />
               )}
             </form.AppField>
 
             <form.AppField
               name="responsibleOfficerEmail"
-              validators={{
-                onSubmit: generalInformationSchema.shape.responsibleOfficerEmail,
-              }}
+              validators={{ onSubmit: generalInformationSchema.shape.responsibleOfficerEmail }}
             >
               {(field) => (
                 <field.TextField
@@ -139,28 +155,47 @@ export const GeneralInformation = withForm({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <form.AppField name="responsibleOfficerPhone">
               {(field) => (
-                <field.TextField
-                  label="Responsible Officer Phone"
-                  placeholder="Optional"
-                  type="tel"
-                />
+                <field.TextField label="Responsible Officer Phone" placeholder="Optional" type="tel" />
               )}
             </form.AppField>
 
             <form.AppField
               name="dateOfAssessment"
-              validators={{
-                onSubmit: generalInformationSchema.shape.dateOfAssessment,
-              }}
+              validators={{ onSubmit: generalInformationSchema.shape.dateOfAssessment }}
+            >
+              {(field) => (
+                <field.TextField label="Project Start Date" type="date" required />
+              )}
+            </form.AppField>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <form.AppField
+              name="estimatedDataSubjects"
+              validators={{ onSubmit: generalInformationSchema.shape.estimatedDataSubjects }}
             >
               {(field) => (
                 <field.TextField
-                  label="Project Start Date"
-                  type="date"
+                  label="Estimated Number of Data Subjects"
+                  type="number"
+                  min={0}
+                  step={1}
+                  placeholder="e.g. 25000"
                   required
                 />
               )}
             </form.AppField>
+
+            <form.Subscribe selector={(s) => s.values.estimatedDataSubjects}>
+              {(count) =>
+                isLargeScaleProcessing(count) && (
+                  <p role="status" className="text-sm font-medium text-warning">
+                    Large-scale processing flagged ({LARGE_SCALE_THRESHOLD.toLocaleString()}+ data
+                    subjects). A full PIA is mandatory.
+                  </p>
+                )
+              }
+            </form.Subscribe>
           </div>
         </div>
 
@@ -169,7 +204,7 @@ export const GeneralInformation = withForm({
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
-          onSaveDraft={onSaveDraft}          
+          onSaveDraft={onSaveDraft}
           isSavingDraft={isSavingDraft}
         />
       </div>

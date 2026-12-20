@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { UploadedDocument } from './uploadedDocumentSchema'
 
 export const legalBasisSchema = z.object({
   legalBasis: z
@@ -16,6 +17,10 @@ export const legalBasisSchema = z.object({
     .min(1, 'Please select at least one option'),
 
   legalBasisOtherSpecify: z.string(),
+
+  // Legitimate Interests Assessment (LIA)
+  legitimateInterestSummary: z.string(),
+  legitimateInterestDocuments: z.array(z.custom<UploadedDocument>()),
 })
 
 export type LegalBasisValues = z.infer<typeof legalBasisSchema>

@@ -7,12 +7,12 @@ export interface SectionHeaderProps {
   className?: string;
 }
 
-export default function SectionHeader({
+export const SectionHeader = ({
   icon: Icon,
   title,
   step,
   className = "",
-}: SectionHeaderProps) {
+}: SectionHeaderProps) => {
   return (
     <div
       className={`flex items-center justify-between gap-4 border-b border-border px-5 py-4 ${className}`}
@@ -44,3 +44,5 @@ export default function SectionHeader({
     </div>
   );
 }
+
+export default SectionHeader;

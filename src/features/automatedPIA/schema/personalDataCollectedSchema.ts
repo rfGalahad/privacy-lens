@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { yesNoNaSchema } from './sharedEnums'
 
 export const personalDataCollectedSchema = z.object({
   dataCategories: z
@@ -7,11 +6,16 @@ export const personalDataCollectedSchema = z.object({
     .min(1, 'Please select at least one category'),
 
   specificDataElements: z
-    .string()
-    .min(1, 'Please list the specific data elements collected')
-    .max(2000, 'Must be under 2000 characters'),
+    .array(z.string().min(1).max(200, 'Each item must be under 200 characters'))
+    .min(1, 'Add at least one data element')
+    .max(50, 'Limit is 50 data elements'),
 
-  minorsDataInvolved: yesNoNaSchema,
+  vulnerableGroupsInvolved: z
+    .array(z.enum(['minors', 'elderly', 'pwds', 'marginalized', 'none']))
+    .min(1, 'Select at least one option, or "None"')
+    .refine((v) => !(v.includes('none') && v.length > 1), {
+      message: '"None" cannot be combined with other options',
+    }),
 })
 
 export type PersonalDataCollectedValues = z.infer<typeof personalDataCollectedSchema>

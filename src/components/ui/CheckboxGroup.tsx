@@ -1,15 +1,22 @@
 import { useFieldContext } from '@/lib/formContext'
+import { InfoTooltip } from './InfoTooltip'
 
 //-----------------------------------------------------------
 // TYPES
 //-----------------------------------------------------------
 
-type Option = { label: string; value: string }
+type Option = {
+  label: string
+  value: string
+  description?: string
+  examples?: string[]
+}
 
 type CheckboxGroupProps = {
   label: string
   options: Option[]
   required?: boolean
+  exclusiveValue?: string
 }
 
 //-----------------------------------------------------------
@@ -17,9 +24,10 @@ type CheckboxGroupProps = {
 //-----------------------------------------------------------
 
 export const CheckboxGroup = ({ 
-  label, 
-  options, 
-  required 
+  label,
+  options,
+  required,
+  exclusiveValue,
 }: CheckboxGroupProps) => {
   
   const field = useFieldContext<string[]>()
@@ -27,9 +35,14 @@ export const CheckboxGroup = ({
   const errors = field.state.meta.errors
 
   const toggle = (optionValue: string) => {
-    const next = value.includes(optionValue)
-      ? value.filter((v) => v !== optionValue)
-      : [...value, optionValue]
+    let next: string[]
+    if (value.includes(optionValue)) {
+      next = value.filter((v) => v !== optionValue)
+    } else if (exclusiveValue && optionValue === exclusiveValue) {
+      next = [optionValue]
+    } else {
+      next = [...value.filter((v) => v !== exclusiveValue), optionValue]
+    }
     field.handleChange(next)
   }
 
@@ -42,18 +55,25 @@ export const CheckboxGroup = ({
 
       <div className="flex flex-col gap-2">
         {options.map((option) => (
-          <label
-            key={option.value}
-            className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer"
-          >
-            <input
-              type="checkbox"
-              checked={value.includes(option.value)}
-              onChange={() => toggle(option.value)}
-              className="h-4 w-4 rounded-sm border-border accent-accent"
-            />
-            {option.label}
-          </label>
+          <div key={option.value} className="relative flex items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
+              <input
+                type="checkbox"
+                checked={value.includes(option.value)}
+                onChange={() => toggle(option.value)}
+                className="h-4 w-4 rounded-sm border-border accent-accent"
+              />
+              {option.label}
+            </label>
+
+            {(option.description || option.examples?.length) && (
+              <InfoTooltip
+                label={`More about ${option.label}`}
+                description={option.description}
+                examples={option.examples}
+              />
+            )}
+          </div>
         ))}
       </div>
 

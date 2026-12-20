@@ -46,23 +46,23 @@ export const ApprovalSignOff = withForm({
         />
 
         {/* FORM */}
-        <div className='flex flex-col gap-6 px-4'>
+        <div className="flex flex-col gap-6 px-4">
           {SIGN_OFF_ROWS.map(({ key, label }) => (
-            <div key={key} className="flex flex-col gap-3 border-b border-border pb-4 last:border-b-0">
+            <div key={key} className="flex flex-col gap-3 pb-4">
               <h3 className="text-sm font-semibold text-text-primary">{label}</h3>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <form.AppField name={`${key}.name`}>
-                  {(field) => <field.TextField label="Name" required />}
-                </form.AppField>
-                <form.AppField name={`${key}.signature`}>
-                  {(field) => <field.TextField label="Signature" required />}
-                </form.AppField>
-                <form.AppField name={`${key}.date`}>
-                  {(field) => <field.TextField label="Date" type="date" required />}
-                </form.AppField>
-              </div>
+              <form.AppField name={`${key}.name`}>
+                {(field) => <field.TextField label="Name" required />}
+              </form.AppField>
+              {key === 'preparedBy' && (
+                <p className="text-xs text-text-secondary">
+                  The preparation date is recorded automatically when you submit.
+                </p>
+              )}
             </div>
           ))}
+          <p className="text-xs text-text-secondary">
+            Signatures and the reviewer and approver dates are completed by hand on the printed PIA Report.
+          </p>
         </div>
 
         {/* FORM BUTTONS */}

@@ -1,14 +1,13 @@
 import { Database } from 'lucide-react'
 import { withForm } from '@/lib/form'
 
-import { FormButtons } from '../FormButtons'
 import { piaFormDefaultValues } from '../../schema/piaFormSchema'
-import { YES_NO_NA_OPTIONS } from '../../schema/sharedEnums'
-import { DATA_CATEGORY_OPTIONS } from '../../constants/piaOptions'
+import { DATA_CATEGORY_OPTIONS, VULNERABLE_GROUP_OPTIONS } from '../../constants/piaOptions'
 import {
   personalDataCollectedSchema,
   personalDataCollectedFieldNames,
 } from '../../schema/personalDataCollectedSchema'
+import { FormButtons } from '../FormButtons'
 import SectionHeader from './SectionHeader'
 import type { PIAStepProps } from './types'
 
@@ -20,14 +19,14 @@ import type { PIAStepProps } from './types'
 export const PersonalDataCollected = withForm({
   defaultValues: piaFormDefaultValues,
   props: {} as PIAStepProps,
-  render: ({ 
-    form, 
-    handleBack, 
-    handleNext, 
-    currentStep, 
-    totalSteps, 
-    onSaveDraft, 
-    isSavingDraft   
+  render: ({
+    form,
+    handleBack,
+    handleNext,
+    currentStep,
+    totalSteps,
+    onSaveDraft,
+    isSavingDraft,
   }) => {
 
     const handleNextClick = async () => {
@@ -37,9 +36,7 @@ export const PersonalDataCollected = withForm({
         (name) => (form.getFieldMeta(name)?.errors?.length ?? 0) > 0
       )
 
-      if (!hasStepErrors) {
-        handleNext()
-      }
+      if (!hasStepErrors) handleNext();
     }
 
     return (
@@ -50,9 +47,9 @@ export const PersonalDataCollected = withForm({
           title="Personal Data Collected"
           step={{ current: currentStep, total: totalSteps }}
         />
-        
+
         {/* FORM */}
-        <div className='flex flex-col gap-4 px-4'>
+        <div className="flex flex-col gap-4 px-4">
           <form.AppField
             name="dataCategories"
             validators={{
@@ -72,30 +69,30 @@ export const PersonalDataCollected = withForm({
             name="specificDataElements"
             validators={{
               onChange: personalDataCollectedSchema.shape.specificDataElements,
-              onBlur: personalDataCollectedSchema.shape.specificDataElements,
             }}
           >
             {(field) => (
-              <field.TextField
+              <field.ListInput
                 label="List specific data elements collected"
-                placeholder="e.g. full name, email, national ID number"
-                multiline
-                rows={3}
+                placeholder="e.g. Full name, email address, national ID number"
+                hint="Add one item at a time."
                 required
               />
             )}
           </form.AppField>
 
           <form.AppField
-            name="minorsDataInvolved"
+            name="vulnerableGroupsInvolved"
             validators={{
-              onChange: personalDataCollectedSchema.shape.minorsDataInvolved,
+              onChange: personalDataCollectedSchema.shape.vulnerableGroupsInvolved,
             }}
           >
             {(field) => (
-              <field.RadioGroup
-                legend="Are minors' data involved?"
-                options={YES_NO_NA_OPTIONS}
+              <field.CheckboxGroup
+                label="Are Vulnerable Groups involved?"
+                options={VULNERABLE_GROUP_OPTIONS}
+                exclusiveValue="none"
+                required
               />
             )}
           </form.AppField>
@@ -106,7 +103,7 @@ export const PersonalDataCollected = withForm({
           onBack={handleBack}
           onNext={handleNextClick}
           backDisabled={currentStep === 1}
-          onSaveDraft={onSaveDraft}          
+          onSaveDraft={onSaveDraft}
           isSavingDraft={isSavingDraft}
         />
       </div>

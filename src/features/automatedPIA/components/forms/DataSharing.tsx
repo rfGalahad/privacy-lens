@@ -7,9 +7,11 @@ import { YES_NO_NA_OPTIONS } from '../../schema/sharedEnums'
 import {
   dataSharingSchema,
   dataSharingFieldNames,
+  thirdPartySchema,
 } from '../../schema/dataSharingSchema'
 import SectionHeader from './SectionHeader'
 import type { PIAStepProps } from './types'
+import SharingAgreementDocuments from './SharingAgreementDocuments'
 
 
 //-----------------------------------------------------------
@@ -26,7 +28,9 @@ export const DataSharing = withForm({
     currentStep, 
     totalSteps, 
     onSaveDraft, 
-    isSavingDraft 
+    isSavingDraft,
+    piaId,
+    ensurePiaId 
   }) => {
 
     const handleNextClick = async () => {
@@ -51,11 +55,21 @@ export const DataSharing = withForm({
         />
 
         {/* FORM */}
-        <div className='flex flex-col gap-4 px-4'>
+        <div className="flex flex-col gap-4 px-4">
           <form.AppField
             name="isDataShared"
-            validators={{
-              onChange: dataSharingSchema.shape.isDataShared,
+            validators={{ onChange: dataSharingSchema.shape.isDataShared }}
+            listeners={{
+              onChange: ({ value }) => {
+                if (value === 'yes') {
+                  if (form.getFieldValue('thirdParties').length === 0) {
+                    form.setFieldValue('thirdParties', [{ name: '', purpose: '' }])
+                  }
+                } else {
+                  form.setFieldValue('thirdParties', [])
+                  form.setFieldValue('isCrossBorderTransfer', 'na')
+                }
+              },
             }}
           >
             {(field) => (
@@ -66,27 +80,102 @@ export const DataSharing = withForm({
             )}
           </form.AppField>
 
-          <form.Subscribe selector={(state) => state.values.isDataShared}>
-            {(value) =>
-              value === 'yes' && (
-                <form.AppField name="thirdPartyRecipients">
-                  {(field) => (
-                    <field.TextField
-                      label="Identify the third-party recipients and purpose of sharing"
-                      placeholder="e.g. service providers, regulators, partners"
-                      multiline
-                      rows={3}
-                    />
-                  )}
-                </form.AppField>
+          <form.Subscribe selector={(s) => s.values.isDataShared}>
+            {(isShared) =>
+              isShared === 'yes' && (
+                <div className="flex flex-col gap-4 rounded-md border border-border p-4">
+                  <form.AppField
+                    name="thirdParties"
+                    mode="array"
+                    validators={{
+                      onChange: ({ value }) =>
+                        value.length === 0 ? 'Please add at least one third party' : undefined,
+                    }}
+                  >
+                    {(arrayField) => (
+                      <div className="flex flex-col gap-4">
+                        {arrayField.state.value.map((_, i) => (
+                          <div key={i} className="flex flex-col gap-3 rounded-md border border-border p-3">
+                            <form.AppField
+                              name={`thirdParties[${i}].name`}
+                              validators={{ onChange: thirdPartySchema.shape.name }}
+                            >
+                              {(f) => (
+                                <f.TextField
+                                  label="Name of third party"
+                                  placeholder="e.g. payroll provider, regulator, partner"
+                                  required
+                                />
+                              )}
+                            </form.AppField>
+
+                            <form.AppField
+                              name={`thirdParties[${i}].purpose`}
+                              validators={{ onChange: thirdPartySchema.shape.purpose }}
+                            >
+                              {(f) => (
+                                <f.TextField
+                                  label="Purpose of sharing"
+                                  placeholder="Why is the data shared with this party?"
+                                  multiline
+                                  rows={2}
+                                  required
+                                />
+                              )}
+                            </form.AppField>
+
+                            {arrayField.state.value.length > 1 && (
+                              <button
+                                type="button"
+                                className="self-start text-sm underline"
+                                onClick={() => arrayField.removeValue(i)}
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                        ))}
+
+                        {arrayField.state.meta.errors.length > 0 && (
+                          <span role="alert" className="text-sm text-danger">
+                            {String(arrayField.state.meta.errors[0])}
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          className="self-start rounded-md border border-border px-3 py-2 text-sm"
+                          onClick={() => arrayField.pushValue({ name: '', purpose: '' })}
+                        >
+                          + Add another third party
+                        </button>
+                      </div>
+                    )}
+                  </form.AppField>
+
+                  <form.AppField name="isCrossBorderTransfer">
+                    {(field) => (
+                      <field.RadioGroup
+                        legend="Does the sharing involve a cross-border transfer of personal data?"
+                        options={YES_NO_NA_OPTIONS}
+                      />
+                    )}
+                  </form.AppField>
+                </div>
               )
             }
           </form.Subscribe>
 
           <form.AppField
             name="hasSharingAgreement"
-            validators={{
-              onChange: dataSharingSchema.shape.hasSharingAgreement,
+            validators={{ onChange: dataSharingSchema.shape.hasSharingAgreement }}
+            listeners={{
+              onChange: ({ value }) => {
+                if (value !== 'yes') {
+                  form.setFieldValue('sharingAgreementLink', '')
+                  form.setFieldMeta('sharingAgreementLink', (m) => ({ ...m, errors: [], errorMap: {} }))
+                }
+              },
             }}
           >
             {(field) => (
@@ -96,6 +185,54 @@ export const DataSharing = withForm({
               />
             )}
           </form.AppField>
+
+          <form.Subscribe selector={(s) => s.values.hasSharingAgreement}>
+            {(hasAgreement) =>
+              hasAgreement === 'yes' && (
+                <div className="flex flex-col gap-4 rounded-md border border-border p-4">
+                  <p className="text-sm text-text-secondary">
+                    Provide evidence of the agreement. Upload the document, link to it, or both.
+                  </p>
+
+                  <SharingAgreementDocuments
+                    piaId={piaId}
+                    ensurePiaId={ensurePiaId}
+                    onChange={(docs) => form.setFieldValue('sharingAgreementDocuments', docs)}
+                  />
+
+                  <form.AppField
+                    name="sharingAgreementLink"
+                    validators={{
+                      onChangeListenTo: ['sharingAgreementDocuments', 'hasSharingAgreement'],
+                      onChange: ({ value, fieldApi }) => {
+                        const f = fieldApi.form
+                        if (f.getFieldValue('hasSharingAgreement') !== 'yes') return undefined
+                        const hasDocs = (f.getFieldValue('sharingAgreementDocuments')?.length ?? 0) > 0
+                        const link = value?.trim()
+                        if (!link) {
+                          return hasDocs ? undefined : 'Please upload or link the agreement (DSA, DPA, or NDA)'
+                        }
+                        try {
+                          new URL(link)
+                          return undefined
+                        } catch {
+                          return 'Please enter a valid URL (include https://)'
+                        }
+                      },
+                    }}
+                  >
+                    {(field) => (
+                      <field.TextField
+                        label="Link to agreement"
+                        placeholder="https://..."
+                        hint="Optional if a document is uploaded"
+                      />
+                    )}
+                  </form.AppField>
+                </div>
+              )
+            }
+          </form.Subscribe>
         </div>
 
         {/* FORM BUTTONS */}

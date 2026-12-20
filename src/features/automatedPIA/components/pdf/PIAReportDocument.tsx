@@ -124,9 +124,9 @@ export const PIAReportDocument = ({ data }: { data: PIAReportData }) => {
         <Text style={styles.title}>{data.projectName}</Text>
 
         <View style={styles.metaGrid}>
-          <Field label="Department">{data.department}</Field>
-          <Field label="Responsible officer">{data.responsibleOfficerName}</Field>
-          <Field label="Assessed">{data.dateOfAssessment}</Field>
+          <Field label="Department">{data.department.toUpperCase()}</Field>
+          <Field label="Conducted By">{data.responsibleOfficerName}</Field>
+          <Field label="Submitted">{data.dateOfAssessment}</Field>
           <Field label="Finalized">{data.finalizedAt}</Field>
         </View>
 

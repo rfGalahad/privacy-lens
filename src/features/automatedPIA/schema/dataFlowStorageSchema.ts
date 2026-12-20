@@ -16,6 +16,9 @@ export const dataFlowStorageSchema = z.object({
   isTransferredToThirdParties: yesNoNaSchema,
 
   transferDetails: z.string(),
+
+  internalAccessRoles: z.string().trim().min(1, 'Please describe who has internal access'),
+  systemInterfaces: z.string(),
 })
 
 export type DataFlowStorageValues = z.infer<typeof dataFlowStorageSchema>

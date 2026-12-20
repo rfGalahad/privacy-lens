@@ -1,15 +1,12 @@
 import { z } from 'zod'
 
-const signOffEntrySchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  signature: z.string().min(1, 'Signature is required'),
-  date: z.string().min(1, 'Date is required'),
-})
-
 export const approvalSignOffSchema = z.object({
-  preparedBy: signOffEntrySchema,
-  reviewedBy: signOffEntrySchema, // Data Protection Officer
-  approvedBy: signOffEntrySchema,
+  preparedBy: z.object({
+    name: z.string().min(1, 'Name is required'),
+    date: z.string(), // stamped automatically on submit
+  }),
+  reviewedBy: z.object({ name: z.string().min(1, 'Name is required') }), // Data Protection Officer
+  approvedBy: z.object({ name: z.string().min(1, 'Name is required') }),
 })
 
 export type ApprovalSignOffValues = z.infer<typeof approvalSignOffSchema>
