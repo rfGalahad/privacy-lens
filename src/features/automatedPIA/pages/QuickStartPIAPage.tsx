@@ -163,7 +163,7 @@ export const QuickStartPIAPage = () => {
   return (
     <div className="mx-auto flex flex-col gap-6 pt-6">
 
-      {isError && (
+      {!isError && (
         <Alert variant="error" title="Analysis failed">
           Your draft was saved. Please try submitting again.
         </Alert>

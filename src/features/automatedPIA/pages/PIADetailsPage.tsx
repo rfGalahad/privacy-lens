@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router-dom';
+import { AlertTriangle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 
 import { formatDate } from '@/utils/date';
 import { Button } from '@/components/ui';
+import { getPIA, type PIADetail } from '@/lib/supabase/pia';
 
 import type { ReviewActions } from '../types/review';
 import type { PIAReportData } from '../components/pdf/reportTypes';
@@ -15,10 +17,8 @@ import { RecommendationList } from '../components/results/RecommendationList';
 import { AnswersPanel } from '../components/review/AnswersPanel';
 
 import { StatusBanner } from '../components/details/StatusBanner';
-import { getPIA, type PIADetail } from '@/lib/supabase/pia';
 import { PIADetailsSkeleton } from '../components/details/PIADetailsSkeleton';
 import { StateMessage } from '../components/details/PIADetailsError';
-import { AlertTriangle } from 'lucide-react';
 import type { PIACertificateData } from '../components/pdf/certificateTypes';
 import { DownloadCertificateButton } from '../components/pdf/DownloadCertificateButton';
 
@@ -83,9 +83,7 @@ export const PIADetailsPage = () => {
     enabled: !!id,
   });
 
-  if (isLoading) {
-    return <PIADetailsSkeleton/>
-  }
+  if (isLoading) return <PIADetailsSkeleton/>
 
   if (isError) {
     return (
