@@ -35,6 +35,7 @@ import {
   MitigationMeasures,
   ApprovalSignOff,
   ScreeningChecklist,
+  MandatoryPIABanner
 } from '../components/forms';
 import { useSubmitPia } from '../hooks/useSubmitPia';
 import { PIAResultView } from '../components/results';
@@ -136,9 +137,28 @@ export const QuickStartPIAPage = () => {
     ensurePiaId,
   };
 
+  // Single source for "is a PIA mandatory, and why", shared by every view.
+  const renderBanner = (onReview?: () => void) => (
+    <screeningForm.Subscribe selector={(s) => s.values}>
+      {(screeningValues) => (
+        <form.Subscribe selector={(s) => s.values.estimatedDataSubjects}>
+          {(count) => {
+            const reasons = evaluateScreening(screeningValues)
+              .triggers.map((t) => t.criterion.title)
+            if (isLargeScaleProcessing(count)) {
+              reasons.push('10,000 or more estimated data subjects')
+            }
+            return <MandatoryPIABanner reasons={reasons} onReview={onReview} />
+          }}
+        </form.Subscribe>
+      )}
+    </screeningForm.Subscribe>
+  );
+
   if (isPending) {
     return (
       <div className="mx-auto flex flex-col gap-6 pt-6">
+        {renderBanner()}
         <PIAAnalyzingView />
       </div>
     );
@@ -147,6 +167,7 @@ export const QuickStartPIAPage = () => {
   if (analysis) {
     return (
       <div className="mx-auto flex flex-col gap-6 pt-6">
+        {renderBanner()}
         <PIAResultView analysis={analysis} />
       </div>
     );
@@ -155,6 +176,7 @@ export const QuickStartPIAPage = () => {
   if (phase === 'screening') {
     return (
       <div className="mx-auto flex flex-col gap-6 pt-6">
+        {renderBanner()}
         <ScreeningChecklist form={screeningForm} onContinue={() => setPhase('form')} />
       </div>
     );
@@ -163,29 +185,13 @@ export const QuickStartPIAPage = () => {
   return (
     <div className="mx-auto flex flex-col gap-6 pt-6">
 
-      {!isError && (
+      {renderBanner(() => setPhase('screening'))}
+
+      {isError && (
         <Alert variant="error" title="Analysis failed">
           Your draft was saved. Please try submitting again.
         </Alert>
       )}
-
-      <div className="flex items-center justify-between text-sm">
-        <screeningForm.Subscribe selector={(s) => s.values}>
-          {(screeningValues) => (
-            <form.Subscribe selector={(s) => s.values.estimatedDataSubjects}>
-              {(count) => {
-                const mandatory =
-                  evaluateScreening(screeningValues).mandatory || isLargeScaleProcessing(count)
-                return (
-                  <span className="opacity-70">
-                    {mandatory ? 'Full PIA mandatory' : 'Full PIA optional'}
-                  </span>
-                )
-              }}
-            </form.Subscribe>
-          )}
-        </screeningForm.Subscribe>
-      </div>
 
       <FormStepper
         steps={PIA_FORM_STEPS}
@@ -195,7 +201,7 @@ export const QuickStartPIAPage = () => {
 
       <div className="flex flex-col gap-6 overflow-hidden rounded-md border border-border bg-surface shadow-sm">
         <div className="flex flex-col">
-          {page === 0 && <GeneralInformation {...stepProps} />}
+          {page === 1 && <GeneralInformation {...stepProps} />}
           {page === 2 && <PurposeOfProcessing {...stepProps} />}
           {page === 3 && <PersonalDataCollected {...stepProps} />}
           {page === 4 && <DataSubjects {...stepProps} />}
@@ -206,7 +212,7 @@ export const QuickStartPIAPage = () => {
           {page === 9 && <SecurityMeasures {...stepProps} />}
           {page === 10 && <PrivacyRisks {...stepProps} />}
           {page === 11 && <MitigationMeasures {...stepProps} />}
-          {page === 1 && <ApprovalSignOff {...stepProps} />}
+          {page === 12 && <ApprovalSignOff {...stepProps} />}
         </div>
       </div>
     </div>

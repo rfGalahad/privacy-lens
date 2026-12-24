@@ -67,7 +67,9 @@ export const RecentActivityWidget = ({
                 <ItemTitle className="truncate underline-offset-4 group-hover/link:underline group-focus-visible/link:underline">
                   {event.targetLabel ?? label}
                 </ItemTitle>
-                <ItemDescription className="mt-1">{event.action}</ItemDescription>
+                <ItemDescription className="mt-0.5">
+                  {event.action.toUpperCase()}
+                </ItemDescription>
                 <ItemDescription className="mt-0.5 tabular-nums text-text-muted">
                   <time dateTime={event.createdAt} title={formatDate(event.createdAt)}>
                     {formatRelative(event.createdAt)}

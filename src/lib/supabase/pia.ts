@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase/client';
 import type { PIAFormValues } from '@/features/automatedPIA';
 import type { ReviewedResult } from '@/features/automatedPIA/types/review';
 import { FunctionsHttpError } from '@supabase/supabase-js';
+import { DEPARTMENT_OPTIONS, DEPARTMENT_OTHER_VALUE } from '@/features/automatedPIA/constants/departments';
 
 //-----------------------------------------------------------
 // TYPES 
@@ -66,9 +67,11 @@ export interface PIAAnalysis {
   level: RiskLevel;
   breakdown: {
     sensitivity: number;
+    processing?: number;  
     exposure: number;
     gaps: number;
-    mitigation: number;
+    base?: number;        
+    mitigation?: number;  
   };
   result: {
     suggestedRiskLevel: RiskLevel;
@@ -128,6 +131,7 @@ interface PiaListDbRow {
   status: DbStatus;
   project_name: string | null;
   department: string | null;
+  department_other: string | null;
   user_id: string;
   owner_email: string | null;
   latest_score: number | null;
@@ -161,6 +165,7 @@ const LIST_COLUMNS = `
   status, 
   project_name, 
   department, 
+  department_other:data->>departmentOtherSpecify
   user_id,
   owner_email,
   latest_score, 
@@ -175,10 +180,17 @@ const LIST_COLUMNS = `
   pia_reviews ( reviewer_name )
 `;
 
+export const departmentName = (value: string | null, other: string | null = null) => {
+  if (value === DEPARTMENT_OTHER_VALUE) return other?.trim() || 'Others';
+
+  const option = DEPARTMENT_OPTIONS.find((o) => typeof o !== 'string' && o.value === value);
+  return typeof option === 'object' ? option.label : (value ?? '');
+};
+
 const toListRow = (r: PiaListDbRow): PIAListRow => ({
   id: r.id,
   projectName: r.project_name ?? 'Untitled PIA',
-  department: r.department?.toUpperCase() ?? '',
+  department: departmentName(r.department, r.department_other),
   status: STATUS_MAP[r.status],
   computedScore: r.latest_score,
   computedLevel: r.latest_level,

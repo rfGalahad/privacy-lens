@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PRIVACY_RISK_OPTIONS } from '../../constants/piaOptions'
+import { Button } from '@/components/ui'
 
 type RiskPickerProps = {
   currentValue: string
@@ -38,14 +39,12 @@ export const RiskPicker = ({ currentValue, onAdd }: RiskPickerProps) => {
             </option>
           ))}
         </select>
-        <button
-          type="button"
+        <Button
+          variant='outlined'
           onClick={handleAdd}
+          label='Add'
           disabled={!selected}
-          className="rounded-md border border-border px-4 py-2 text-sm disabled:opacity-60"
-        >
-          Add
-        </button>
+        />
       </div>
     </div>
   )

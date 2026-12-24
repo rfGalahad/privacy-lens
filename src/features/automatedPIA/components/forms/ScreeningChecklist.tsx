@@ -4,6 +4,7 @@ import { withForm } from '@/lib/form'
 import { SCREENING_CRITERIA } from '../../constants/screeningCriteria'
 import { screeningDefaultValues } from '../../schema/screeningSchema'
 import { evaluateScreening } from '../../utils/evaluateScreening'
+import { Button } from '@/components/ui'
 
 //-----------------------------------------------------------
 // HELPERS
@@ -143,18 +144,12 @@ export const ScreeningChecklist = withForm({
                 )}
               </div>
 
-              <button
-                type="button"
+              <Button
+                variant='outlined'
                 onClick={onContinue}
-                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-                  result.mandatory
-                    ? 'border-accent bg-accent text-[#020d1c] hover:bg-accent-hover'
-                    : 'border-border-2 bg-transparent text-text-primary hover:bg-hover'
-                }`}
-              >
-                {result.mandatory ? 'Start full PIA' : 'Continue with PIA anyway'}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+                label={result.mandatory ? 'Start full PIA' : 'Continue with PIA anyway'}
+                suffixIcon={ArrowRight}
+              />
             </footer>
           </div>
         )

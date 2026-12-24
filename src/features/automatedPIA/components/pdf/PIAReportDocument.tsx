@@ -2,6 +2,7 @@ import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 
 import type { RiskLevel } from '@/lib/supabase/pia';
 
+import { BREAKDOWN_ROWS } from '../../constants/riskLevel';
 import type { PIAReportData } from './reportTypes';
 
 const LEVEL_ORDER: RiskLevel[] = ['low', 'medium', 'high', 'critical'];
@@ -9,13 +10,6 @@ const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 } as const;
 const LEVEL_COLORS: Record<RiskLevel, string> = {
   low: '#1f9d55', medium: '#c67c00', high: '#e0393e', critical: '#9b1c1c',
 };
-
-const BREAKDOWN_LABELS = [
-  ['sensitivity', 'Data sensitivity'],
-  ['exposure', 'Exposure'],
-  ['gaps', 'Control gaps'],
-  ['mitigation', 'Mitigation credit'],
-] as const;
 
 const INK = '#1a1a1a';
 const MUTED = '#666666';
@@ -104,13 +98,12 @@ const Field = ({ label, children }: { label: string; children: string }) => (
   </View>
 );
 
-const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-
 export const PIAReportDocument = ({ data }: { data: PIAReportData }) => {
+
+  const gaps = visible(data.review.gaps);
   const risks = visible(data.review.risks).sort(
     (a, b) => LEVEL_ORDER.indexOf(b.level) - LEVEL_ORDER.indexOf(a.level),
   );
-  const gaps = visible(data.review.gaps);
   const recommendations = visible(data.review.recommendations).sort(
     (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority],
   );
@@ -126,7 +119,7 @@ export const PIAReportDocument = ({ data }: { data: PIAReportData }) => {
         <View style={styles.metaGrid}>
           <Field label="Department">{data.department.toUpperCase()}</Field>
           <Field label="Conducted By">{data.responsibleOfficerName}</Field>
-          <Field label="Submitted">{data.dateOfAssessment}</Field>
+          <Field label="Assessment Date">{data.dateOfAssessment}</Field>
           <Field label="Finalized">{data.finalizedAt}</Field>
         </View>
 
@@ -149,14 +142,18 @@ export const PIAReportDocument = ({ data }: { data: PIAReportData }) => {
             <Text style={styles.justification}>{data.levelJustification}</Text>
           ) : null}
 
-          <View style={styles.breakdownRow} wrap={false}>
-            {BREAKDOWN_LABELS.map(([key, label]) => (
-              <View key={key} style={styles.breakdownCell}>
-                <Text style={styles.label}>{label}</Text>
-                <Text style={styles.breakdownValue}>{signed(data.computed.breakdown[key])}</Text>
-              </View>
-            ))}
-          </View>
+          {data.computed.breakdown.processing !== undefined && (
+            <View style={styles.breakdownRow} wrap={false}>
+              {BREAKDOWN_ROWS.map(({ key, label, max }) => (
+                <View key={key} style={styles.breakdownCell}>
+                  <Text style={styles.label}>{label}</Text>
+                  <Text style={styles.breakdownValue}>
+                    {data.computed.breakdown[key] ?? 0} / {max}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
         </Section>
 
         {/* SUMMARY */}

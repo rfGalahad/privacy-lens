@@ -1,64 +1,96 @@
-import type { PIAFormValues } from "../../schema/piaFormSchema";
+import { isEmpty } from '@/utils/string';
+import type { PIAFormValues } from '../../schema/piaFormSchema';
+import { ANSWER_SECTIONS, type Field } from './answerSections';
+import { formatDate } from '@/utils/date';
 
-const HIDDEN = new Set(["preparedBy", "reviewedBy", "approvedBy"]);
+const HIDE_WHEN_EMPTY = new Set<string>([
+  'purposeDocumentReference',
+  'legitimateInterestSummary',
+  'transferDetails',
+  'thirdParties',
+  'sharingAgreementLink',
+  'additionalControlsSpecify',
+]);
 
-// "dataSubjectCategories" -> "Data subject categories", "PIAName" -> "PIA name"
-const toLabel = (key: string) => {
-  const words = key
-    .replace(/([a-z\d])([A-Z])/g, "$1 $2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
-    .split(" ")
-    .map((w, i) => (i === 0 || w === w.toUpperCase() ? w : w.toLowerCase()));
-  const text = words.join(" ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
+const toText = (field: Field, values: PIAFormValues, item: unknown) => {
+  if (item === 'others' && field.other && values[field.other]) {
+    return `Others: ${values[field.other]}`;
+  }
+  const match = field.options?.find((o) => typeof o !== 'string' && o.value === item);
+  return typeof match === 'object' ? match.label : String(item);
 };
 
-const isEmpty = (value: unknown) =>
-  value === null ||
-  value === undefined ||
-  value === "" ||
-  (Array.isArray(value) && value.length === 0);
+const Value = ({ field, values }: { field: Field; values: PIAFormValues }) => {
 
-const Value = ({ value }: { value: unknown }) => {
-  if (isEmpty(value)) {
-    return <span className="text-text-muted">Not provided</span>;
-  }
+  const value: unknown = values[field.key];
 
-  if (typeof value === "boolean") {
-    return <span>{value ? "Yes" : "No"}</span>;
-  }
+  if (isEmpty(value)) return <span className="text-text-muted">Not provided</span>;
 
-  if (Array.isArray(value)) {
+  if (field.type === 'thirdParties') {
     return (
-      <ul className="flex flex-wrap gap-1.5">
-        {value.map((item, i) => (
-          <li
-            key={`${String(item)}-${i}`}
-            className="rounded border border-border px-2 py-0.5 text-xs text-text-primary"
-          >
-            {String(item)}
+      <ul className="flex flex-col gap-2">
+        {values.thirdParties.map((party, i) => (
+          <li key={i}>
+            <span className="font-medium">{party.name}</span>
+            <span className="block text-text-secondary">{party.purpose}</span>
           </li>
         ))}
       </ul>
     );
   }
 
-  return <span className="whitespace-pre-line break-words">{String(value)}</span>;
+  if (field.type === 'files') {
+    const files = value as { fileName?: string; file_name?: string; name?: string }[];
+    return (
+      <ul>
+        {files.map((file, i) => (
+          <li key={i} className="break-all">
+            {file.fileName ?? file.file_name ?? file.name ?? `File ${i + 1}`}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (Array.isArray(value)) {
+    return (
+      <ul className="flex flex-wrap gap-1.5">
+        {value.map((item, i) => (
+          <li key={i} className="rounded border border-border px-2 py-0.5 text-xs">
+            {toText(field, values, item)}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <span className="whitespace-pre-line wrap-break-word">
+      {field.type === 'date' ? formatDate(String(value)) : toText(field, values, value)}
+    </span>
+  );
 };
 
 export const AnswersPanel = ({ values }: { values: PIAFormValues }) => {
-  const entries = Object.entries(values).filter(([key]) => !HIDDEN.has(key));
-  const answered = entries.filter(([, value]) => !isEmpty(value)).length;
+  
+  const sections = ANSWER_SECTIONS.map(({ title, fields }) => ({
+    title,
+    fields: fields.filter(
+      ({ key, type }) =>
+        !isEmpty(values[key]) || (type !== 'files' && !HIDE_WHEN_EMPTY.has(key)),
+    ),
+  }));
+
+  const shown = sections.flatMap((s) => s.fields);
+  const answered = shown.filter(({ key }) => !isEmpty(values[key])).length;
 
   return (
     <details className="group rounded-md border border-border bg-surface">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md px-5 py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md px-5 py-4 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current [&::-webkit-details-marker]:hidden">
         <span className="flex flex-col">
-          <span className="text-sm font-semibold text-text-primary">
-            Submitted answers
-          </span>
+          <span className="text-sm font-semibold text-text-primary">Submitted answers</span>
           <span className="text-xs text-text-muted">
-            {answered} of {entries.length} answered
+            {answered} of {shown.length} answered
           </span>
         </span>
         <svg
@@ -75,19 +107,21 @@ export const AnswersPanel = ({ values }: { values: PIAFormValues }) => {
         </svg>
       </summary>
 
-      <dl className="grid grid-cols-1 border-t border-border md:grid-cols-2">
-        {entries.map(([key, value]) => (
-          <div
-            key={key}
-            className="flex flex-col gap-1 border-b border-border px-5 py-3 last:border-b-0 md:[&:nth-last-child(2):nth-child(odd)]:border-b-0"
-          >
-            <dt className="text-xs font-medium text-text-muted">{toLabel(key)}</dt>
-            <dd className="text-sm leading-relaxed text-text-primary">
-              <Value value={value} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {sections.map(({ title, fields }) => (
+        <section key={title} className="border-t border-border px-5 py-4">
+          <h3 className="mb-2 text-sm font-semibold text-text-primary">{title}</h3>
+          <dl>
+            {fields.map((field) => (
+              <div key={field.key} className="grid gap-1 py-2 sm:grid-cols-[13rem_1fr] sm:gap-4">
+                <dt className="text-sm text-text-muted">{field.label}</dt>
+                <dd className="min-w-0 max-w-prose text-sm leading-relaxed text-text-primary">
+                  <Value field={field} values={values} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
     </details>
   );
 };

@@ -5,174 +5,111 @@ type FormAnswers = Record<string, unknown>;
 // CONFIG: tune the scoring here
 //-----------------------------------------------------------
 
-const RATING_TO_NUMBER: Record<string, number> = { low: 1, medium: 2, high: 3 };
-const DEFAULT_RATING_NUMBER = 2; // used when the answer is missing or "na"
-const MAX_RATING_PRODUCT = 9;    // 3 (high) × 3 (high)
+export const LARGE_SCALE_THRESHOLD = 10_000; // keep in sync with the form schema
 
-// Values of the dataCategories checkbox (see DATA_CATEGORY_OPTIONS)
-const DATA_CATEGORY = {
-  sensitive: 'sensitive',
-  privileged: 'privileged',
+const WEIGHTS = {
+  // data sensitivity
+  sensitive: 20,
+  privileged: 10,
+  minors: 12,
+  otherVulnerable: 6,
+  largeScale: 10,
+  // processing characteristics
+  'novel-technologies': 8,
+  'automated-profiling': 6,
+  'behavioral-tracking': 6,
+  // exposure
+  shared: 6,
+  noAgreement: 8,
+  thirdPartyTransfer: 4,
+  crossBorder: 6,
+  externalStorage: 4,
+  // control gaps
+  noLegalBasis: 8,
+  noTechnical: 8,
+  noOrganizational: 5,
+  noPhysical: 3,
+  noRetention: 4,
+  noDisposal: 3,
+  purposeNotDocumented: 2,
 } as const;
 
-// Storage options that increase exposure
-const RISKY_STORAGE_PATTERN = /cloud|overseas|foreign|offshore|third/;
-
-const SCORE_WEIGHTS = {
-  likelihoodImpactMax: 30,
-  sensitivePersonalInfoPoints: 10,
-  privilegedInfoPoints: 5,
-  minorsDataPoints: 10,
-  thirdPartyTransferPoints: 5,
-  sharedWithoutAgreementPoints: 8,
-  sharedWithAgreementPoints: 3,
-  riskyStoragePoints: 4,
-  manyDataSubjectsPoints: 3,
-  manyDataSubjectsThreshold: 4,
-  missingTechnicalSafeguardsPoints: 8,
-  missingOrganizationalSafeguardsPoints: 5,
-  missingPhysicalSafeguardsPoints: 3,
-  missingRetentionPeriodPoints: 4,
-  missingDisposalMethodsPoints: 3,
-  purposeNotDocumentedPoints: 2,
-  existingControlsCredit: 4,
-  residualRiskLowCredit: 10,
-  residualRiskMediumCredit: 5,
-} as const;
-
-const LEVEL_THRESHOLDS = { critical: 75, high: 55, medium: 30 } as const;
+const LEVEL_THRESHOLDS = { critical: 70, high: 45, medium: 20 } as const;
 
 //-----------------------------------------------------------
-// HELPERS: read form answers safely
+// HELPERS
 //-----------------------------------------------------------
 
-/** True if the answer has any content (non-empty text or non-empty list). */
-function isFilledIn(answer: unknown): boolean {
-  if (Array.isArray(answer)) return answer.length > 0;
-  if (typeof answer === 'string') return answer.trim().length > 0;
-  return answer != null;
-}
+const toList = (answer: unknown): string[] =>
+  Array.isArray(answer) ? answer.map(String) : [];
 
-/** True if the answer is "yes" (or boolean true). */
-function isYes(answer: unknown): boolean {
-  return answer === true || (typeof answer === 'string' && answer.toLowerCase() === 'yes');
-}
+/** Empty text, or a non-answer such as "N/A" or "none". */
+const isBlankText = (answer: unknown) =>
+  typeof answer !== 'string' || /^(n\/?a|none|-+)?\.?$/i.test(answer.trim());
 
-/** Converts a checkbox answer into a lowercase string array. */
-function toLowercaseList(answer: unknown): string[] {
-  const items = Array.isArray(answer) ? answer : answer ? [answer] : [];
-  return items.map((item) => String(item).toLowerCase());
-}
+/** True if at least one real option (not "na") is ticked. */
+const hasSelection = (answer: unknown) => toList(answer).some((v) => v !== 'na');
 
-/** Converts "low" | "medium" | "high" to 1 | 2 | 3. Anything else becomes medium. */
-function ratingToNumber(answer: unknown): number {
-  return RATING_TO_NUMBER[String(answer).toLowerCase()] ?? DEFAULT_RATING_NUMBER;
-}
+const isLargeScale = (answer: unknown) => {
+  const cleaned = String(answer ?? '').replace(/,/g, '').trim();
+  return /^\d+$/.test(cleaned) && Number(cleaned) >= LARGE_SCALE_THRESHOLD;
+};
 
-//-----------------------------------------------------------
-// SCORE PARTS: each returns points for one section
-//-----------------------------------------------------------
-
-function scoreLikelihoodImpact(answers: FormAnswers): number {
-  const likelihood = ratingToNumber(answers.riskLikelihood);
-  const impact = ratingToNumber(answers.riskImpact);
-  return Math.round((likelihood * impact / MAX_RATING_PRODUCT) * SCORE_WEIGHTS.likelihoodImpactMax);
-}
-
-function scoreDataSensitivity(answers: FormAnswers): number {
-  const categories = toLowercaseList(answers.dataCategories);
-  let points = 0;
-
-  if (categories.includes(DATA_CATEGORY.sensitive)) {
-    points += SCORE_WEIGHTS.sensitivePersonalInfoPoints;
-  }
-  if (categories.includes(DATA_CATEGORY.privileged)) {
-    points += SCORE_WEIGHTS.privilegedInfoPoints;
-  }
-  if (isYes(answers.minorsDataInvolved)) {
-    points += SCORE_WEIGHTS.minorsDataPoints;
-  }
-
-  return points;
-}
-
-function scoreExposure(answers: FormAnswers): number {
-  let points = 0;
-
-  if (isYes(answers.isTransferredToThirdParties)) {
-    points += SCORE_WEIGHTS.thirdPartyTransferPoints;
-  }
-
-  if (isYes(answers.isDataShared)) {
-    points += isYes(answers.hasSharingAgreement)
-      ? SCORE_WEIGHTS.sharedWithAgreementPoints
-      : SCORE_WEIGHTS.sharedWithoutAgreementPoints;
-  }
-
-  const usesRiskyStorage = toLowercaseList(answers.storageLocations).some((location) =>
-    RISKY_STORAGE_PATTERN.test(location),
-  );
-  if (usesRiskyStorage) points += SCORE_WEIGHTS.riskyStoragePoints;
-
-  if (toLowercaseList(answers.dataSubjects).length >= SCORE_WEIGHTS.manyDataSubjectsThreshold) {
-    points += SCORE_WEIGHTS.manyDataSubjectsPoints;
-  }
-
-  return points;
-}
-
-function scoreControlGaps(answers: FormAnswers): number {
-  let points = 0;
-
-  if (!isFilledIn(answers.technicalSafeguards)) points += SCORE_WEIGHTS.missingTechnicalSafeguardsPoints;
-  if (!isFilledIn(answers.organizationalSafeguards)) points += SCORE_WEIGHTS.missingOrganizationalSafeguardsPoints;
-  if (!isFilledIn(answers.physicalSafeguards)) points += SCORE_WEIGHTS.missingPhysicalSafeguardsPoints;
-  if (!isFilledIn(answers.retentionPeriod)) points += SCORE_WEIGHTS.missingRetentionPeriodPoints;
-  if (!isFilledIn(answers.disposalMethods)) points += SCORE_WEIGHTS.missingDisposalMethodsPoints;
-  if (!isYes(answers.isPurposeDocumented)) points += SCORE_WEIGHTS.purposeNotDocumentedPoints;
-
-  return points;
-}
-
-/** Returns a negative number (credit) that lowers the total score. */
-function scoreMitigationCredit(answers: FormAnswers): number {
-  let credit = 0;
-
-  if (isFilledIn(answers.existingControls)) credit -= SCORE_WEIGHTS.existingControlsCredit;
-
-  const residualRisk = String(answers.residualRiskLevel).toLowerCase();
-  if (residualRisk === 'low') credit -= SCORE_WEIGHTS.residualRiskLowCredit;
-  else if (residualRisk === 'medium') credit -= SCORE_WEIGHTS.residualRiskMediumCredit;
-
-  return credit;
-}
-
-function scoreToLevel(score: number): RiskLevel {
-  if (score >= LEVEL_THRESHOLDS.critical) return 'critical';
-  if (score >= LEVEL_THRESHOLDS.high) return 'high';
-  if (score >= LEVEL_THRESHOLDS.medium) return 'medium';
-  return 'low';
-}
+const sum = (rules: [boolean, number][]) =>
+  rules.reduce((total, [applies, points]) => total + (applies ? points : 0), 0);
 
 //-----------------------------------------------------------
 // PUBLIC FUNCTION
 //-----------------------------------------------------------
 
-export function computeRisk(answers: FormAnswers) {
+export function computeRisk(a: FormAnswers) {
+  const categories = toList(a.dataCategories);
+  const vulnerable = toList(a.vulnerableGroupsInvolved);
+  const characteristics = toList(a.processingCharacteristics);
+  const storage = toList(a.storageLocations);
+  const isShared = a.isDataShared === 'yes';
+
   const breakdown = {
-    base: scoreLikelihoodImpact(answers),
-    sensitivity: scoreDataSensitivity(answers),
-    exposure: scoreExposure(answers),
-    gaps: scoreControlGaps(answers),
-    mitigation: scoreMitigationCredit(answers),
+    sensitivity: sum([
+      [categories.includes('sensitive'), WEIGHTS.sensitive],
+      [categories.includes('privileged'), WEIGHTS.privileged],
+      [vulnerable.includes('minors'), WEIGHTS.minors],
+      [
+        !vulnerable.includes('minors') && vulnerable.some((v) => v !== 'none'),
+        WEIGHTS.otherVulnerable,
+      ],
+      [isLargeScale(a.estimatedDataSubjects), WEIGHTS.largeScale],
+    ]),
+    processing: sum(
+      (['novel-technologies', 'automated-profiling', 'behavioral-tracking'] as const).map(
+        (c): [boolean, number] => [characteristics.includes(c), WEIGHTS[c]],
+      ),
+    ),
+    exposure: sum([
+      [isShared, WEIGHTS.shared],
+      [isShared && a.hasSharingAgreement !== 'yes', WEIGHTS.noAgreement],
+      [a.isTransferredToThirdParties === 'yes', WEIGHTS.thirdPartyTransfer],
+      [a.isCrossBorderTransfer === 'yes', WEIGHTS.crossBorder],
+      [storage.includes('cloud') || storage.includes('third_party'), WEIGHTS.externalStorage],
+    ]),
+    gaps: sum([
+      [!hasSelection(a.legalBasis), WEIGHTS.noLegalBasis],
+      [isBlankText(a.technicalSafeguards), WEIGHTS.noTechnical],
+      [isBlankText(a.organizationalSafeguards), WEIGHTS.noOrganizational],
+      [isBlankText(a.physicalSafeguards), WEIGHTS.noPhysical],
+      [isBlankText(a.retentionPeriod), WEIGHTS.noRetention],
+      [!hasSelection(a.disposalMethods), WEIGHTS.noDisposal],
+      [a.isPurposeDocumented === 'no', WEIGHTS.purposeNotDocumented],
+    ]),
   };
 
-  const rawTotal = Object.values(breakdown).reduce((sum, points) => sum + points, 0);
-  const score = Math.max(0, Math.min(100, rawTotal));
+  const score = Math.min(100, Object.values(breakdown).reduce((t, p) => t + p, 0));
 
-  return {
-    score,
-    level: scoreToLevel(score),
-    breakdown,
-  };
+  const level: RiskLevel =
+    score >= LEVEL_THRESHOLDS.critical ? 'critical'
+    : score >= LEVEL_THRESHOLDS.high ? 'high'
+    : score >= LEVEL_THRESHOLDS.medium ? 'medium'
+    : 'low';
+
+  return { score, level, breakdown };
 }

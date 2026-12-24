@@ -12,3 +12,4 @@ export { PrivacyRisks } from './PrivacyRisksIdentified';
 export { MitigationMeasures } from './MitigationMeasures';
 export { ApprovalSignOff } from './ApprovalSignOff';
 export { ScreeningChecklist } from './ScreeningChecklist';
+export { MandatoryPIABanner } from './MandatoryPIABanner';

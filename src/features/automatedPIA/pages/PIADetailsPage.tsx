@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { formatDate } from '@/utils/date';
 import { Button } from '@/components/ui';
-import { getPIA, type PIADetail } from '@/lib/supabase/pia';
+import { departmentName, getPIA, type PIADetail } from '@/lib/supabase/pia';
 
 import type { ReviewActions } from '../types/review';
 import type { PIAReportData } from '../components/pdf/reportTypes';
@@ -30,7 +30,10 @@ const toReportData = (pia: PIADetail): PIAReportData | null => {
   const { formValues, analysis } = pia;
   return {
     projectName: formValues.projectName,
-    department: formValues.department,
+    department: departmentName(
+      pia.formValues.department,
+      pia.formValues.departmentOtherSpecify,
+    ),
     dateOfAssessment: formValues.dateOfAssessment,
     responsibleOfficerName: formValues.responsibleOfficerName,
     signOffs: {

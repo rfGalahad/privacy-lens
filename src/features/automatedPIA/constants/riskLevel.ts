@@ -46,10 +46,10 @@ export const RISK_LEVEL_STYLES: Record<RiskLevel, RiskLevelConfig> = {
 };
 
 export const BREAKDOWN_ROWS = [
-  { key: 'sensitivity', label: 'Data sensitivity',    max: 30 },
-  { key: 'exposure',    label: 'Exposure',            max: 30 },
-  { key: 'gaps',        label: 'Control gaps',        max: 40 },
-  { key: 'mitigation',  label: 'Mitigation credit',   max: 5  },
+  { key: 'sensitivity', label: 'Data sensitivity', max: 52 },
+  { key: 'processing', label: 'Processing characteristics', max: 20 },
+  { key: 'exposure', label: 'Exposure', max: 28 },
+  { key: 'gaps', label: 'Control gaps', max: 33 },
 ] as const;
 
 export const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 } as const;

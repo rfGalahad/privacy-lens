@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 
 import { useFieldContext } from '@/lib/formContext'
+import Button from './Button'
 
 //-----------------------------------------------------------
 // TYPES
@@ -89,16 +90,14 @@ export const ListInput = ({
             }
           }}
           className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm"
-        />
-        <button
-          type="button"
+        />  
+        <Button
+          variant='outlined'
           onClick={add}
+          label={addLabel}
           disabled={!draft.trim() || atLimit}
-          className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-2 text-sm disabled:opacity-60"
-        >
-          <Plus className="h-4 w-4" />
-          {addLabel}
-        </button>
+          prefixIcon={Plus}
+        />
       </div>
 
       {draft.trim() && (

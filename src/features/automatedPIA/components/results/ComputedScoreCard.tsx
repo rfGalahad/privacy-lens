@@ -12,7 +12,6 @@ export const ComputedScoreCard = ({ analysis }: { analysis: PIAAnalysis }) => {
   const { score, level, breakdown } = analysis;
   const config = getRiskLevelConfig(level);
 
-  console.log("ANALYSIS", analysis);
   return (
     <SectionCard 
       icon={Gauge} 
@@ -46,23 +45,21 @@ export const ComputedScoreCard = ({ analysis }: { analysis: PIAAnalysis }) => {
 
       <ul className="mt-6 flex flex-col gap-3">
         {BREAKDOWN_ROWS.map(({ key, label, max }, index) => {
-          const value = breakdown[key];
-          const isCredit = key === 'mitigation';
-          const width = Math.min(100, (Math.abs(value) / max) * 100);
+          const value = breakdown[key] ?? 0;
+          const width = Math.min(100, (value / max) * 100);
+
           return (
             <li key={key} className="flex flex-col gap-1">
               <div className="flex justify-between text-sm">
-                <span className="text-text-secondary">
-                  {label}
-                </span>
+                <span className="text-text-secondary">{label}</span>
                 <span className="text-text-primary">
-                  {value > 0 ? `+${value}` : value} <span className="text-text-muted">/ {isCredit ? `−${max}` : max}</span>
+                  {value} <span className="text-text-muted">/ {max}</span>
                 </span>
               </div>
-              
+
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
                 <div
-                  className={`enter-bar h-full rounded-full ${isCredit ? 'bg-success' : 'bg-accent'}`}
+                  className="enter-bar h-full rounded-full bg-accent"
                   style={{
                     width: `${width}%`,
                     '--enter-delay': `${300 + index * 60}ms`,
