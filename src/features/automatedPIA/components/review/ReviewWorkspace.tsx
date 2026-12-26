@@ -22,6 +22,7 @@ import { ReviewFooter } from './ReviewFooter';
 import { useFinalizeReview } from '../../hooks/useFinalizeReview';
 import type { PIACertificateData } from '../pdf/certificateTypes';
 import { DownloadCertificateButton } from '../pdf/DownloadCertificateButton';
+import { CommentSection } from '../CommentSection';
 
 const countKept = <T extends { decision: string }>(items: T[]) =>
   items.filter((item) => item.decision !== 'rejected').length;
@@ -151,6 +152,13 @@ export const ReviewWorkspace = ({
         items={review.recommendations}
         mode={mode}
         actions={canReview ? actionsFor('recommendations') : undefined}
+      />
+
+      <CommentSection
+        piaId={submission.id}
+        viewerRole="reviewer"
+        sections={[...new Set(analysis.result.gaps.map((g) => g.section))]}
+        readOnly={mode === 'finalized' || !canReview}
       />
 
       {mode === 'review' && canReview && (

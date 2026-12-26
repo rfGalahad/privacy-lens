@@ -5,3 +5,4 @@ export { useReviewDraft } from './useReviewDraft';
 export { useReviewQueue } from './useReviewQueue';
 export { useSaveDraft } from './useSaveDraft';
 export { useSubmitPia } from './useSubmitPia';
+export { useCommentSection } from './useCommentSection';

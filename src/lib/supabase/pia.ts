@@ -165,7 +165,7 @@ const LIST_COLUMNS = `
   status, 
   project_name, 
   department, 
-  department_other:data->>departmentOtherSpecify
+  department_other:data->>departmentOtherSpecify,
   user_id,
   owner_email,
   latest_score, 

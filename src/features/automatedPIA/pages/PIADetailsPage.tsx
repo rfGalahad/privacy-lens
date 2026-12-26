@@ -21,6 +21,7 @@ import { PIADetailsSkeleton } from '../components/details/PIADetailsSkeleton';
 import { StateMessage } from '../components/details/PIADetailsError';
 import type { PIACertificateData } from '../components/pdf/certificateTypes';
 import { DownloadCertificateButton } from '../components/pdf/DownloadCertificateButton';
+import { CommentSection } from '../components/CommentSection';
 
 
 const noopActions: ReviewActions = { decide: () => {}, edit: () => {}, add: () => {} };
@@ -141,6 +142,15 @@ export const PIADetailsPage = () => {
 
       {/* STATUS BANNER */}
       <StatusBanner pia={pia} />
+
+      {pia.status !== 'draft' && (
+        <CommentSection
+          piaId={pia.id}
+          viewerRole="owner"
+          sections={[...new Set(pia.analysis?.result.gaps.map((g) => g.section) ?? [])]}
+          readOnly={pia.status === 'review_completed'}
+        />
+      )}
 
       {/* AI ANALYSIS */}
       {pia.analysis && (
