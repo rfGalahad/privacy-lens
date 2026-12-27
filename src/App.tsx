@@ -6,7 +6,8 @@ import {
   SetupAccountPage, 
   AuthProvider, 
   RequireAuth,
-  RequireRole 
+  RequireRole, 
+  RegisterPage
 } from "@/features/auth";
 import { 
   AdminDashboardPage, 
@@ -34,6 +35,7 @@ import { ErrorPage } from "./components/feedback";
 
 import { ThemeProvider } from "@/provider/theme/ThemeProvider";
 import { applyMotion, readMotion } from "@/provider/motion/motion";
+import { PrivacyPage, TermsPage } from "./features/legal";
 
 
 const analystRoutes = (
@@ -88,7 +90,10 @@ export default function App() {
           <ThemeProvider>
             <Routes>
               {/* PUBLIC */}
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
               <Route path="/setup-account" element={<SetupAccountPage />} />
               <Route path="/auth/error" element={<ErrorPage />} />
               <Route path="/verify/:certificateNumber" element={<VerifyCertificatePage />} />
