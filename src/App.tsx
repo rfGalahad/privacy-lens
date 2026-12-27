@@ -7,7 +7,8 @@ import {
   AuthProvider, 
   RequireAuth,
   RequireRole, 
-  RegisterPage
+  RegisterPage,
+  CheckEmailPage
 } from "@/features/auth";
 import { 
   AdminDashboardPage, 
@@ -94,6 +95,7 @@ export default function App() {
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/check-email" element={<CheckEmailPage />} />
               <Route path="/setup-account" element={<SetupAccountPage />} />
               <Route path="/auth/error" element={<ErrorPage />} />
               <Route path="/verify/:certificateNumber" element={<VerifyCertificatePage />} />

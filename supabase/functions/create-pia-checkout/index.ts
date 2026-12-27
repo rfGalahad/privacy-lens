@@ -3,12 +3,13 @@ import { createPendingPayment, deletePendingPayment } from "../_shared/payments.
 import { cors } from "../_shared/cors.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { getPlan } from "../_shared/plans.ts";
-import { getSubscriberByAuthId } from "../_shared/subscribers.ts";
+import { ensureSubscriber } from "../_shared/ensureSubscriber.ts";
 import {
   createPendingSubscription,
   deleteSubscription,
   hasActiveSubscription,
 } from "../_shared/subscriptions.ts";
+
 
 const PIA_SERVICE_ID = "d4442c6d-0b3b-4a38-bbe2-387d5890d4ca";
 const DURATION_DAYS = { monthly: 30, annual: 365 } as const;
@@ -44,8 +45,7 @@ Deno.serve(async (req) => {
     if (!["basic", "professional"].includes(plan) || !["monthly", "annual"].includes(billing)) {
       return fail("Invalid plan", 400);
     }
-    const subscriber = await getSubscriberByAuthId(user.id);
-    if (!subscriber) return fail("Please complete your profile first.", 404);
+    const subscriber = await ensureSubscriber(user);
 
     // Block a second purchase while one is still active
     if (await hasActiveSubscription(subscriber.subscriber_id, PIA_SERVICE_ID)) {

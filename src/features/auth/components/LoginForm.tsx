@@ -1,5 +1,4 @@
 import { Button, GoogleButton } from "@/components/ui";
-import BrandLogo from "@/components/common/BrandLogo";
 
 import { useGoogleAuth } from "../hooks/useGoogleAuth";
 import { useLogin } from "../hooks/useLogin";
@@ -17,11 +16,8 @@ const LoginForm = () => {
   return (
     <section className="flex items-center px-6 py-12 justify-center bg-surface">
       <div className="flex flex-col gap-4 w-full max-w-105 animate-[fadeIn_0.7s_ease_both]">
-        {/* Brand */}
-        <BrandLogo />
-
         {/* Title and Subtitle  */}
-        <div>
+        <div className="mb-3">
           <h1 className="font-bold text-[clamp(1.8rem,3vw,1rem)] leading-[1.15] text-text-primary mb-(--space-1) mt-(--space-6)">
             Welcome back, Guardian!
           </h1>
@@ -30,7 +26,7 @@ const LoginForm = () => {
           </p>
         </div>
 
-        {/* Google OAuth */}
+        {/* GOOGLE OAUTH */}
         <GoogleButton
           label="Continue with Google"
           isLoading={googleLoading}
@@ -111,7 +107,7 @@ const LoginForm = () => {
         <p className="mt-(--space-4) text-center text-[0.88rem] text-text-muted">
           Don't have an account?{" "}
           <a
-            href="/subscribe"
+            href="/register"
             className="text-accent font-medium no-underline 
                        transition-colors duration-(--transition) 
                        hover:underline 

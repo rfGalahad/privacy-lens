@@ -30,6 +30,7 @@ const BILLING_OPTIONS: { value: PiaBilling; label: string; hint?: string }[] = [
 ];
 
 export const SubscribePage = () => {
+  
   const { user, logout } = useAuth();
   const { subscribe, pending } = useSubscribe();
   const [billing, setBilling] = useState<PiaBilling>("annual");

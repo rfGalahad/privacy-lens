@@ -15,4 +15,5 @@ export { useRolePath } from './hooks/useRolePath';
 // PAGES
 export { LoginPage } from './pages/LoginPage';
 export { RegisterPage } from './pages/RegisterPage';
+export { CheckEmailPage } from './pages/CheckEmailPage';
 export { SetupAccountPage } from './pages/SetupAccountPage'; 
